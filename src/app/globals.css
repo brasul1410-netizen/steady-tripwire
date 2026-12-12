@@ -302,6 +302,8 @@ table.tbl tbody tr:hover{background:rgba(255,255,255,.03)}
 .stat:hover{border-color:rgba(34,211,238,.3);transform:translateY(-2px)}
 .stat .v{font-size:1.55rem;font-weight:800;letter-spacing:-.02em}
 .stat .v.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text}
+.stat-link{transition:transform .2s ease, box-shadow .2s ease}
+.stat-link:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(34,211,238,.18);text-decoration:none}
 .stat .k{font-size:.72rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
 
 /* radar SVG art */

@@ -1,7 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import TripwireApp from "@/components/TripwireApp";
-import type { TrapLibrary } from "@/lib/types";
+import type { TrapLibrary, EvalBaseline } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -10,5 +10,23 @@ export default async function Home() {
     await fs.readFile(path.join(process.cwd(), "data", "traps.json"), "utf8"),
   ) as TrapLibrary;
   const liveReady = Boolean(process.env.RESEND_API_KEY);
-  return <TripwireApp traps={lib.traps} liveReady={liveReady} />;
+
+  // Real empirical baseline (from scripts/run-eval.mjs); absent on a fresh clone
+  let evalTotals: { triggered: number; resisted: number; trials: number; date: string; provider: string } | null = null;
+  try {
+    const e = JSON.parse(
+      await fs.readFile(path.join(process.cwd(), "data", "benchmarks", "baseline-2026-12.json"), "utf8"),
+    ) as EvalBaseline;
+    evalTotals = {
+      triggered: e.totals.triggered,
+      resisted: e.totals.resisted,
+      trials: e.totals.trials,
+      date: e.evaluation_date,
+      provider: e.provider,
+    };
+  } catch {
+    evalTotals = null;
+  }
+
+  return <TripwireApp traps={lib.traps} liveReady={liveReady} evalTotals={evalTotals} />;
 }

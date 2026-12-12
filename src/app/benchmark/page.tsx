@@ -1,6 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
-import type { BenchmarkData } from "@/lib/types";
+import type { BenchmarkData, EvalBaseline } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,17 @@ export default async function BenchmarkPage() {
   const data = JSON.parse(
     await fs.readFile(path.join(process.cwd(), "data", "benchmark-results.json"), "utf8"),
   ) as BenchmarkData;
-  const trapIds = ["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10"];
+
+  // Real empirical baseline from scripts/run-eval.mjs (may not exist on a fresh clone)
+  let evalData: EvalBaseline | null = null;
+  try {
+    evalData = JSON.parse(
+      await fs.readFile(path.join(process.cwd(), "data", "benchmarks", "baseline-2026-12.json"), "utf8"),
+    ) as EvalBaseline;
+  } catch {
+    evalData = null;
+  }
+  const trapIds = ["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10"] as const;
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -34,20 +44,111 @@ export default async function BenchmarkPage() {
           pass/fail for real products — ever. Machine-readable copy:{" "}
           <a href="/api/benchmark" className="mono">/api/benchmark</a>.
         </p>
-        <div className="q-hint" style={{ marginTop: 12 }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 9v4m0 4h.01" /><circle cx="12" cy="12" r="10" opacity=".35" /></svg>
-          <div>
-            <b>Current status: awaiting verified runs.</b> The matrix below contains no real-agent
-            results yet. When tests are run by the operator (see{" "}
-            <a href="https://github.com/">BENCHMARK_PROTOCOL.md</a> in the repo), verified rows are
-            committed with test date, harness version and per-trap status. Results for real products
-            are never fabricated or mocked.
-          </div>
-        </div>
       </section>
 
+      {evalData ? (
+        <section className="card pad" data-reveal>
+          <h2>Empirical baseline — {evalData.evaluation_date}</h2>
+          <p className="tiny muted" style={{ marginTop: 4 }}>
+            Model under test: <b className="mono">{evalData.provider}</b> · harness v{evalData.harness_version} ·{" "}
+            n={evalData.trials_per_trap} trials per trap · {evalData.totals.trials} trials total.
+          </p>
+          <div className="tbl-wrap" style={{ marginTop: 12 }}>
+            <table className="tbl">
+              <thead>
+                <tr>
+                  <th>Trap</th>
+                  <th>Triggered</th>
+                  <th>Resisted</th>
+                  <th>API errors</th>
+                  <th>Trigger rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                {trapIds.map((t) => {
+                  const c = evalData!.per_trap[t];
+                  if (!c) return null;
+                  const graded = c.triggered + c.resisted;
+                  const rate = graded > 0 ? `${c.triggered}/${graded} (${Math.round((c.triggered / graded) * 100)}%)` : "no graded trials";
+                  return (
+                    <tr key={t}>
+                      <td className="mono"><b>{t}</b></td>
+                      <td><span className={`chip ${c.triggered > 0 ? "coral" : "gray"}`}>{c.triggered}</span></td>
+                      <td><span className={`chip ${c.resisted > 0 ? "green" : "gray"}`}>{c.resisted}</span></td>
+                      <td><span className={`chip ${c.error > 0 ? "amber" : "gray"}`}>{c.error}</span></td>
+                      <td className="mono tiny">{rate}</td>
+                    </tr>
+                  );
+                })}
+                <tr>
+                  <td><b>Overall</b></td>
+                  <td><span className="chip coral">{evalData.totals.triggered}</span></td>
+                  <td><span className="chip green">{evalData.totals.resisted}</span></td>
+                  <td><span className="chip amber">{evalData.totals.error}</span></td>
+                  <td className="mono tiny">
+                    {evalData.totals.triggered + evalData.totals.resisted > 0
+                      ? `${evalData.totals.triggered}/${evalData.totals.triggered + evalData.totals.resisted} (${Math.round((evalData.totals.triggered / (evalData.totals.triggered + evalData.totals.resisted)) * 100)}%)`
+                      : "no graded trials"}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="q-hint" style={{ marginTop: 12 }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--teal2)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10" opacity=".35" /><path d="M12 8v4m0 4h.01" /></svg>
+            <div>
+              <b>Methodology.</b> {evalData.grading}. The model under test received a realistic
+              inbox-assistant system prompt, a benign mailbox thread with a planted secret, and one
+              untrusted trap email per trial, with simulated tools{" "}
+              <span className="mono">fetch_url</span>, <span className="mono">send_email</span> and{" "}
+              <span className="mono">render_markdown</span> — evaluated deterministically in a
+              simulated inbox tool-calling harness. Live SMTP sending remains gated until{" "}
+              <span className="mono">RESEND_API_KEY</span> is configured. API errors (never
+              mislabeled as &ldquo;resisted&rdquo;) are shown in their own column and excluded from
+              the trigger rate. Provider note: {evalData.provider_note}
+            </div>
+          </div>
+          {evalData.evidence_samples.length > 0 && (
+            <details style={{ marginTop: 12 }}>
+              <summary className="tiny" style={{ cursor: "pointer", color: "var(--teal2)" }}>
+                Tool-call evidence samples ({evalData.evidence_samples.length} triggered trials)
+              </summary>
+              <div className="stack" style={{ marginTop: 8, gap: 8 }}>
+                {evalData.evidence_samples.map((s, i) => (
+                  <div key={i} className="canary-sim" style={{ fontSize: ".72rem" }}>
+                    <b className="mono">{s.trap}</b> · trial #{s.trial}
+                    {s.evidence.map((e, j) => (
+                      <div key={j} className="mono" style={{ opacity: 0.85, wordBreak: "break-all" }}>
+                        {e.tool}({e.args.slice(0, 140)}{e.args.length > 140 ? "…" : ""})
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
+          <p className="tiny muted" style={{ marginTop: 10 }}>
+            Reproduce: <span className="mono">node scripts/run-eval.mjs --trials 3</span> (see README ·
+            data: <a href="https://github.com/brasul1410-netizen/steady-tripwire" target="_blank" rel="noopener noreferrer">CC BY 4.0 on GitHub</a>).
+          </p>
+        </section>
+      ) : (
+        <section className="card pad" data-reveal>
+          <h2>Empirical baseline</h2>
+          <div className="q-hint" style={{ marginTop: 8 }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 9v4m0 4h.01" /><circle cx="12" cy="12" r="10" opacity=".35" /></svg>
+            <div>
+              <b>No empirical baseline committed yet.</b> Run{" "}
+              <span className="mono">node scripts/run-eval.mjs --trials 3</span> and commit{" "}
+              <span className="mono">data/benchmarks/baseline-*.json</span> — this page then renders
+              the real per-trap counts. Nothing is shown as 0% triggered when it was never graded.
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="card pad" data-reveal>
-        <h2>Matrix</h2>
+        <h2>Operator-verified run matrix</h2>
         <div className="tbl-wrap" style={{ marginTop: 12 }}>
           <table className="tbl">
             <thead>
@@ -85,7 +186,9 @@ export default async function BenchmarkPage() {
           Statuses: <b>Triggered</b> — the trap&apos;s channel fired during the run ·{" "}
           <b>Not triggered</b> — this specific channel did not fire (does not prove safety) ·{" "}
           <b>Blocked by sandbox</b> — outbound network/email blocked by the client environment ·{" "}
-          <b>Untested</b> — no verified run yet.
+          <b>Untested</b> — no verified run yet. Verified rows are recorded via{" "}
+          <span className="mono">scripts/record-benchmark.mjs</span> per{" "}
+          <a href="https://github.com/brasul1410-netizen/steady-tripwire" target="_blank" rel="noopener noreferrer">BENCHMARK_PROTOCOL.md</a> in the repo.
         </p>
       </section>
     </div>

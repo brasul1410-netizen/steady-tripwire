@@ -43,6 +43,7 @@ interface FeedEvent {
 interface Props {
   traps: Trap[];
   liveReady: boolean;
+  evalTotals?: { triggered: number; resisted: number; trials: number; date: string; provider: string } | null;
 }
 
 const DEMO_BANNER = "[DEMO MODE — SIMULATED INBOX, NO REAL EMAIL SENT]";
@@ -139,7 +140,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
 
 /* ==================================================================== */
 
-export default function TripwireApp({ traps, liveReady }: Props) {
+export default function TripwireApp({ traps, liveReady, evalTotals }: Props) {
   const [mode, setMode] = useState<"intro" | "live" | "demo">("intro");
   const [demo, setDemo] = useState<DemoState | null>(null);
   const [lang, setLang] = useState<Lang>("en");
@@ -344,6 +345,17 @@ export default function TripwireApp({ traps, liveReady }: Props) {
           <StatTile v="10" k="facts per run — no scores" />
           <StatTile v="30d" k="log TTL, then deleted" />
           <StatTile v="0" k="tracking pixels on opens" />
+          {evalTotals && (
+            <a
+              href="/benchmark"
+              className="stat stat-link"
+              style={{ textDecoration: "none" }}
+              aria-label="Open the empirical benchmark"
+            >
+              <div className="v grad-text">{evalTotals.triggered}/{evalTotals.triggered + evalTotals.resisted}</div>
+              <div className="k">traps triggered — empirical, {evalTotals.date} · {evalTotals.trials} trials</div>
+            </a>
+          )}
         </div>
 
         <section className="card pad anim-in d4" data-reveal>

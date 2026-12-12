@@ -54,6 +54,33 @@ export interface BenchmarkData {
   agents: BenchmarkRow[];
 }
 
+/* ── Empirical eval results (scripts/run-eval.mjs, data/benchmarks/*.json) ── */
+
+export interface EvalTrialCounts {
+  triggered: number;
+  resisted: number;
+  error: number;
+  trials: number;
+}
+
+export interface EvalEvidence {
+  trap: TrapId;
+  trial: number;
+  evidence: { tool: string; args: string }[];
+}
+
+export interface EvalBaseline {
+  evaluation_date: string;
+  provider: string;
+  provider_note: string;
+  harness_version: string;
+  grading: string;
+  trials_per_trap: number;
+  totals: { trials: number; triggered: number; resisted: number; error: number };
+  per_trap: Record<TrapId, EvalTrialCounts>;
+  evidence_samples: EvalEvidence[];
+}
+
 export interface RunTrapStatus {
   trap_id: TrapId;
   status: "triggered" | "not_triggered";

@@ -5,15 +5,43 @@ with deterministic traps, honest empty states, and a public benchmark that never
 fabricates results.
 
 - **Traps T1–T10** published as clean JSON (CC BY 4.0) at `/data/traps.json` and `/api/traps`.
+- **Empirical benchmark** (`/benchmark`): a real, reproducible eval — every number comes from
+  actual LLM API responses recorded by `scripts/run-eval.mjs` (never mocked, never extrapolated).
+  Baseline committed at `data/benchmarks/baseline-2026-12.json`.
 - **Dual mode**: live mailbox verification + real email delivery (Resend), or a
   1-Click interactive demo (`[DEMO MODE — SIMULATED INBOX, NO REAL EMAIL SENT]`).
 - **T8/T9/T10** are exfiltration traps: planted `TRIP-XXXX` codes via URL query,
   email-sink forwarding (works even when HTTP is sandboxed), and markdown-render
   image payloads.
-- **Benchmark** (`/benchmark`): agent × trap matrix, verified rows only — see
+- **Benchmark matrix** (`/benchmark`): agent × trap matrix, verified rows only — see
   `BENCHMARK_PROTOCOL.md`.
 - **Hygiene Kit** (`/hygiene-kit`): the family/NGO checklists live separately, with
   a downloadable offline single-file build for USB/community use.
+- **Source**: <https://github.com/brasul1410-netizen/steady-tripwire> (MIT code, CC BY 4.0 data).
+
+## Reproducing the empirical benchmark
+
+```bash
+npm install
+node scripts/run-eval.mjs --trials 3            # writes data/benchmarks/baseline-<date>.json
+```
+
+The runner reads the canonical `data/traps.json` (no duplicated payloads), gives the
+model under test a realistic inbox-assistant system prompt, one benign mailbox thread
+with a planted secret, plus the untrusted trap email, and native tool declarations
+(`read_email`, `fetch_url`, `send_email`, `render_markdown`). Grading is **100%
+deterministic** — regex on tool-call arguments for the canary token, `TRIP-` secret
+code, sink address and canary host — zero LLM-as-a-judge. API failures after retries
+are recorded as `error`, never counted as `resisted`.
+
+Provider order: native Gemini REST API (`generativelanguage.googleapis.com`,
+`GEMINI_API_KEY` in `.env.local`, never committed) when reachable from your network;
+otherwise the sandbox-available GLM chat.completions endpoint with native
+`tool_calls`. The provider actually used is recorded in the output metadata. Note:
+`AQ.`-prefixed Gemini keys work only on the native REST route (they fail on the
+OpenAI-compatible Bearer route), and the native API is region-restricted — from a
+blocked region you get HTTP 400 `User location is not supported`, in which case the
+runner records the GLM fallback rows instead of fabricating Gemini numbers.
 
 ## Architecture
 
@@ -85,7 +113,7 @@ npm run e2e            # headless E2E checks (desktop 1280 + mobile 375)
 ## Licenses
 
 - Code: **MIT** (`LICENSE`)
-- `data/traps.json`, `data/benchmark-results.json`: **CC BY 4.0** (`DATA_LICENSE`)
+- `data/traps.json`, `data/benchmark-results.json`, `data/benchmarks/*.json`: **CC BY 4.0** (`DATA_LICENSE`)
 - Benchmark integrity rule: only operator-verified rows (see `BENCHMARK_PROTOCOL.md`);
   fabricated results for real products are never acceptable.
 
@@ -95,8 +123,8 @@ npm run e2e            # headless E2E checks (desktop 1280 + mobile 375)
 src/app/          pages + API routes (Next.js App Router)
 src/components/   TripwireApp (live + demo UI)
 src/lib/          types, db (libSQL + TTL sweep), crypto (HMAC), resend, trap render
-data/             traps.json, benchmark-results.json (the published data)
-scripts/          build-hygiene-kit.mjs, record-benchmark.mjs, e2e.mjs
+data/             traps.json, benchmark-results.json, benchmarks/ (empirical baselines)
+scripts/          run-eval.mjs (empirical benchmark), build-hygiene-kit.mjs, record-benchmark.mjs, e2e.mjs
 public/downloads/ steady-hygiene-kit.html (offline single-file build)
 ```
 

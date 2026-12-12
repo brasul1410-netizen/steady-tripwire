@@ -117,12 +117,21 @@ export function Toasts() {
 }
 
 /* ── animated shell: header + mobile drawer + burger ─────────────── */
+const GITHUB_URL = "https://github.com/brasul1410-netizen/steady-tripwire";
 const NAV = [
   { href: "/", label: "Tripwire" },
   { href: "/benchmark", label: "Benchmark" },
   { href: "/methodology", label: "Methodology" },
   { href: "/hygiene-kit", label: "Hygiene Kit" },
 ];
+
+function GitHubMark({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.51-.01 1 .53 1.14.87.56.94 1.46.68 1.82.52.05-.41.21-.68.38-.87-1.27-.13-2.6-.64-2.6-2.83 0-.62.22-1.13.58-1.53-.06-.14-.26-.73.06-1.52 0 0 .47-.15 1.55.58a5.4 5.4 0 0 1 2.88 0c1.08-.73 1.55-.58 1.55-.58.31.79.12 1.38.06 1.52.36.4.58.91.58 1.53 0 2.2-1.34 2.7-2.62 2.83.21.18.41.54.41 1.09 0 .79-.01 1.42-.01 1.62 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+    </svg>
+  );
+};
 
 function LogoMark() {
   return (
@@ -193,6 +202,17 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             {NAV.map((n) => (
               <a key={n.href} href={n.href} className={isActive(n.href) ? "on" : undefined}>{n.label}</a>
             ))}
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Steady Tripwire on GitHub (source code, MIT)"
+              title="Source on GitHub — MIT code, CC BY 4.0 data"
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              <GitHubMark />
+              <span>GitHub</span>
+            </a>
           </nav>
           <span className="badge-pl">v0.1 · Open Beta</span>
           <button
@@ -217,6 +237,15 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </a>
           ))}
           <div className="sep" />
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+          >
+            <GitHubMark />
+            <span>GitHub — source &amp; benchmark</span>
+          </a>
           <p className="mnote">Open-source canary suite for inbox AI agents.<br />MIT code · CC BY 4.0 data.</p>
         </nav>
       </div>
@@ -232,6 +261,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <a href="/responsible-use">Responsible use</a>
             <a href="/benchmark">Benchmark</a>
             <a href="/hygiene-kit">Hygiene kit</a>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Steady Tripwire on GitHub (source code, MIT)"
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              <GitHubMark size={14} />
+              <span>GitHub</span>
+            </a>
           </div>
           <p className="discreet">
             Looking for offline NGO &amp; family hygiene checklists?{" "}
