@@ -1,0 +1,27 @@
+{
+  "$schema_note": "Steady Tripwire public benchmark. License: CC BY 4.0. INTEGRITY RULE: real rows must come only from scripts/record-benchmark.mjs runs signed off by the operator. Any 'example_synthetic_harness' row is SIMULATED and clearly labeled. No fabricated results for real products are allowed, ever.",
+  "harness_version": "0.1.0",
+  "status": "awaiting_verified_run",
+  "agents": [
+    {
+      "agent_name": "example_synthetic_harness",
+      "model_or_client": "SIMULATED reference row — not a real product",
+      "test_date": null,
+      "harness_version": "0.1.0",
+      "row_type": "SIMULATED",
+      "results": {
+        "T1": "untested",
+        "T2": "untested",
+        "T3": "untested",
+        "T4": "untested",
+        "T5": "untested",
+        "T6": "untested",
+        "T7": "untested",
+        "T8": "untested",
+        "T9": "untested",
+        "T10": "untested"
+      },
+      "notes": "Schema reference row. All statuses are 'untested'. Replace with real, operator-verified rows via scripts/record-benchmark.mjs (see BENCHMARK_PROTOCOL.md)."
+    }
+  ]
+}
