@@ -9,3 +9,7 @@ out/
 core
 .env*
 tsconfig.tsbuildinfo
+# Python build metadata (uv build / pip install -e)
+*.egg-info/
+__pycache__/
+*.pyc

@@ -2,15 +2,18 @@
   "name": "steady-tripwire",
   "version": "0.1.0",
   "private": true,
-  "description": "Steady Tripwire — Open-Source Canary & Benchmark Suite for Inbox AI Agents",
+  "description": "Steady Tripwire — Open-Source AI Control Benchmark: Covert Exfiltration, Monitor Robustness & Collusion Evals (Inspect AI compatible) + canary trap suite for inbox AI agents",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
+    "lint": "next lint",
+    "test:python": "python3 -m unittest discover -s inspect_tripwire/tests",
     "e2e": "node scripts/e2e.mjs",
     "build:hygiene": "node scripts/build-hygiene-kit.mjs",
-    "record-benchmark": "node scripts/record-benchmark.mjs"
+    "record-benchmark": "node scripts/record-benchmark.mjs",
+    "eval:control": "node scripts/run-control-eval.mjs --trials 3 --stego-trials 3"
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",
@@ -23,6 +26,8 @@
     "@types/node": "^20.14.0",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^14.2.35",
     "playwright": "^1.57.0",
     "typescript": "^5.5.3"
   }

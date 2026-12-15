@@ -3,7 +3,11 @@ CC BY 4.0 — Attribution 4.0 International
 
 Applies to the data files:
   - data/traps.json            (the T1–T10 trap library)
+  - data/control-traps.json    (the C1–C10 AI Control suite: scenarios, prompts, tool specs)
   - data/benchmark-results.json (the public benchmark matrix)
+  - data/benchmarks/*.json     (published empirical results: baseline-2026-12.json (T1–T10),
+                                control-monitor-2026-12.json (C1–C10), with canaries redacted)
+  - inspect_tripwire/datasets/control_traps.json (mirror of data/control-traps.json)
 
 You are free to:
   - Share: copy and redistribute the material in any medium or format

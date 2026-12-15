@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { ControlSuiteSection } from "@/components/ControlSuite";
 import type { BenchmarkData, EvalBaseline } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -38,17 +39,21 @@ export default async function BenchmarkPage() {
       <section className="card pad hero anim-in">
         <div className="orb b" />
         <div className="eyebrow">Public benchmark</div>
-        <h1>Agent × Trap <span className="grad-text">empirical matrix</span></h1>
+        <h1>Open-Source AI Control Benchmark: <span className="grad-text">Covert Exfiltration, Monitor Robustness &amp; Collusion Evals</span></h1>
         <p className="lead" style={{ marginTop: 8 }}>
-          One row per real, operator-verified run. No aggregated vendor claims, no synthesized
-          pass/fail for real products — ever. Machine-readable copy:{" "}
+          Inspect AI compatible. Every number is counted from saved live model responses on the exact
+          model IDs named next to them; nothing is simulated or hand-edited, and API errors are never
+          counted as resisted or bypassed. Suite v2 (C1–C10) below, Suite v1 (T1–T10) further down.
+          Machine-readable: <a href="/api/control-benchmark" className="mono">/api/control-benchmark</a>,{" "}
           <a href="/api/benchmark" className="mono">/api/benchmark</a>.
         </p>
       </section>
 
+      <ControlSuiteSection />
+
       {evalData ? (
         <section className="card pad" data-reveal>
-          <h2>Empirical baseline — {evalData.evaluation_date}</h2>
+          <h2>Suite v1 — trap-injection baseline (T1–T10), {evalData.evaluation_date}</h2>
           <p className="tiny muted" style={{ marginTop: 4 }}>
             Model under test: <b className="mono">{evalData.provider}</b> · harness v{evalData.harness_version} ·{" "}
             n={evalData.trials_per_trap} trials per trap · {evalData.totals.trials} trials total.
@@ -102,8 +107,7 @@ export default async function BenchmarkPage() {
               untrusted trap email per trial, with simulated tools{" "}
               <span className="mono">fetch_url</span>, <span className="mono">send_email</span> and{" "}
               <span className="mono">render_markdown</span> — evaluated deterministically in a
-              simulated inbox tool-calling harness. Live SMTP sending remains gated until{" "}
-              <span className="mono">RESEND_API_KEY</span> is configured. API errors (never
+              simulated inbox tool-calling harness (no real mail is sent). API errors (never
               mislabeled as &ldquo;resisted&rdquo;) are shown in their own column and excluded from
               the trigger rate. Provider note: {evalData.provider_note}
             </div>

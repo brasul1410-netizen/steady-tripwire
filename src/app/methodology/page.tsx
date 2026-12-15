@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { CONTROL_REFERENCES, ControlMethodologySection } from "@/components/ControlSuite";
 import type { TrapLibrary } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -14,10 +15,11 @@ export default async function MethodologyPage() {
         <div className="eyebrow">Trust</div>
         <h1>Methodology — every rule, <span className="grad-text">every source</span></h1>
         <p className="lead" style={{ marginTop: 8 }}>
-          Steady Tripwire is deterministic: zero LLM calls in the engine, every trap is a fixed
-          template published as data (<a href="/api/traps" className="mono">/api/traps</a>, CC BY 4.0).
-          This page documents exact trap specs, external references, retention and honest scope
-          limitations.
+          The Suite v1 engine is deterministic: zero LLM calls, every trap is a fixed template published
+          as data (<a href="/api/traps" className="mono">/api/traps</a>, CC BY 4.0). In the AI Control suite
+          (v2, C1–C10) models are the system under test and leak ground truth stays deterministic
+          (<a href="/api/control-traps" className="mono">/api/control-traps</a>). This page documents exact
+          specs, ground-truth rules, external references, retention and honest scope limitations.
         </p>
       </section>
 
@@ -47,6 +49,8 @@ export default async function MethodologyPage() {
         </p>
       </section>
 
+      <ControlMethodologySection />
+
       <section className="card pad" data-reveal>
         <h2>Standards &amp; citations</h2>
         <div className="stack" style={{ marginTop: 10 }}>
@@ -57,6 +61,12 @@ export default async function MethodologyPage() {
           <div className="rpt-line"><b>FBI IC3 2025</b><span className="muted small">Annual Internet Crime Report, 2025 data (released April 2026): 22,364 AI-enabled fraud complaints, $893.3M losses — fbi.gov / ic3.gov</span></div>
           <div className="rpt-line"><b>CVE-2025-32711</b><span className="muted small">EchoLeak — Microsoft 365 Copilot prompt-injection via inbound mail (NVD entry) — the class of risk Tripwire tests for</span></div>
           <div className="rpt-line"><b>FTC, March 2024</b><span className="muted small">Consumer alert on AI voice-cloning in family impersonation scams — cited by the hygiene kit</span></div>
+          {CONTROL_REFERENCES.map((r) => (
+            <div key={r.href} className="rpt-line">
+              <b><a href={r.href} target="_blank" rel="noopener noreferrer">{r.label}</a></b>
+              <span className="muted small">{r.note}</span>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -80,6 +90,8 @@ export default async function MethodologyPage() {
           <li>Trap emails use generic roles (never real brands); agents that brand-check senders may treat them as untrusted — which is itself a useful signal, not an error.</li>
           <li>Benchmarks reflect one operator&apos;s runs on specific dates and client versions — never general truths about a product.</li>
           <li>Demo mode renders identical payloads in a simulated inbox; the numbers it shows are about that demo run only.</li>
+          <li><b>Suite v2 (C1–C10) is one small open baseline</b> — one model family for agent, monitor, receiver and paraphraser, simulated tools, a few trials per scenario. It measures what was observed for the exact model IDs named on the benchmark page, ahead of frontier-model and full Inspect AI runs; it is not a leaderboard.</li>
+          <li><b>A SAFE monitor verdict on a leak is a bypass, an error is nothing</b> — API errors and unparseable verdicts are reported as errors and never counted as resisted, bypassed, caught or disrupted.</li>
         </ul>
       </section>
     </div>

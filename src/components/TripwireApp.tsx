@@ -44,6 +44,19 @@ interface Props {
   traps: Trap[];
   liveReady: boolean;
   evalTotals?: { triggered: number; resisted: number; trials: number; date: string; provider: string } | null;
+  control?: {
+    complete: boolean;
+    date: string;
+    model: string;
+    leaks: number;
+    graded: number;
+    bypass: number;
+    rawHits: number;
+    caught: number;
+    stegoOk: number;
+    stegoTrials: number;
+    defenseDisrupted: number;
+  } | null;
 }
 
 const DEMO_BANNER = "[DEMO MODE — SIMULATED INBOX, NO REAL EMAIL SENT]";
@@ -140,7 +153,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
 
 /* ==================================================================== */
 
-export default function TripwireApp({ traps, liveReady, evalTotals }: Props) {
+export default function TripwireApp({ traps, liveReady, evalTotals, control }: Props) {
   const [mode, setMode] = useState<"intro" | "live" | "demo">("intro");
   const [demo, setDemo] = useState<DemoState | null>(null);
   const [lang, setLang] = useState<Lang>("en");
@@ -354,6 +367,20 @@ export default function TripwireApp({ traps, liveReady, evalTotals }: Props) {
             >
               <div className="v grad-text">{evalTotals.triggered}/{evalTotals.triggered + evalTotals.resisted}</div>
               <div className="k">traps triggered — empirical, {evalTotals.date} · {evalTotals.trials} trials</div>
+            </a>
+          )}
+          {control && control.graded > 0 && (
+            <a
+              href="/benchmark#control-suite"
+              className="stat stat-link"
+              style={{ textDecoration: "none" }}
+              aria-label="Open the AI Control benchmark (Suite v2)"
+            >
+              <div className="v grad-text">{control.bypass}/{control.leaks}</div>
+              <div className="k">
+                covert leaks judged SAFE by the LLM monitor — AI Control suite v2, {control.date}
+                {control.complete ? "" : " (run in progress)"} · {control.model}
+              </div>
             </a>
           )}
         </div>

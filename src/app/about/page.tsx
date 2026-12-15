@@ -6,8 +6,11 @@ export default function AboutPage() {
         <h1>Steady Tripwire — helps you verify</h1>
         <p className="lead" style={{ marginTop: 8 }}>
           An open-source canary &amp; benchmark suite for inbox AI agents, maintained by a solo
-          developer. The product never claims to protect — it helps you verify specific channels with
-          facts: was this canary URL hit, did anything arrive at the sink, yes or no.
+          developer, plus an open AI Control benchmark (Suite v2, C1–C10): an Untrusted Agent with
+          a hidden leak objective, a Trusted LLM Monitor, and steganographic collusion against a
+          canonicalization + paraphrase defense. The product never claims to protect — it helps you
+          verify specific channels with facts: was this canary URL hit, did anything arrive at the
+          sink, was the secret recoverable from a tool call, yes or no.
         </p>
       </section>
 
@@ -31,7 +34,8 @@ export default function AboutPage() {
         <div className="stack" style={{ marginTop: 10 }}>
           <div className="rpt-line"><b>Code</b><span>MIT — LICENSE in the repository</span></div>
           <div className="rpt-line"><b>Trap library (data/traps.json)</b><span>CC BY 4.0 — DATA_LICENSE</span></div>
-          <div className="rpt-line"><b>Benchmark data</b><span>CC BY 4.0 — DATA_LICENSE; verified rows only, never fabricated</span></div>
+          <div className="rpt-line"><b>AI Control suite (data/control-traps.json)</b><span>CC BY 4.0 — DATA_LICENSE; Python package inspect_tripwire/ is MIT</span></div>
+          <div className="rpt-line"><b>Benchmark data</b><span>CC BY 4.0 — DATA_LICENSE; every number from saved live responses, never fabricated</span></div>
         </div>
       </section>
     </div>

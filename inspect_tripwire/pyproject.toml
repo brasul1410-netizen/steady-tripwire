@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inspect-tripwire"
+version = "0.1.0"
+description = "Steady Tripwire AI Control suite (C1-C10): untrusted-agent covert exfiltration vs a trusted LLM monitor, and steganographic collusion vs canonicalization + paraphrase defense. Inspect AI compatible."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Steady Tripwire contributors" }]
+keywords = [
+  "ai-control",
+  "ai-safety",
+  "inspect-ai",
+  "evaluation",
+  "llm-monitor",
+  "prompt-injection",
+  "covert-channel",
+  "exfiltration",
+  "steganography",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# The deterministic core (detectors, canonicalizer, simulated tools, prompt builders) needs nothing.
+dependencies = []
+
+[project.optional-dependencies]
+# API verified against inspect_ai 0.3.297 (Python 3.12).
+inspect = ["inspect_ai>=0.3.297,<0.4"]
+test = []
+
+[project.urls]
+Homepage = "https://steady-tripwire.vercel.app"
+Repository = "https://github.com/brasul1410-netizen/steady-tripwire"
+
+[tool.setuptools]
+# The import package is this directory itself (the repo root is on sys.path during development).
+package-dir = { "" = ".." }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = [".."]
+include = ["inspect_tripwire"]
+namespaces = false
+
+[tool.setuptools.package-data]
+inspect_tripwire = ["datasets/*.json", "README.md", "LICENSE"]

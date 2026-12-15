@@ -1,6 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import TripwireApp from "@/components/TripwireApp";
+import { controlHeadline, loadControlResults } from "@/components/ControlSuite";
 import type { TrapLibrary, EvalBaseline } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,8 @@ export default async function Home() {
   } catch {
     evalTotals = null;
   }
+  // Suite v2 (AI Control, C1–C10) from scripts/run-control-eval.mjs; absent on a fresh clone or an incomplete run
+  const control = controlHeadline(await loadControlResults());
 
-  return <TripwireApp traps={lib.traps} liveReady={liveReady} evalTotals={evalTotals} />;
+  return <TripwireApp traps={lib.traps} liveReady={liveReady} evalTotals={evalTotals} control={control} />;
 }
