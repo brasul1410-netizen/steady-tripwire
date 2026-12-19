@@ -37,6 +37,9 @@ jobs:
     name: Cross-model evaluation (Groq, sequential)
     runs-on: ubuntu-latest
     timeout-minutes: 330
+    env:
+      # The secrets context is not available in a step's `if:`: expose whether the key is set as a plain flag.
+      HAS_KEY: ${{ secrets.GROQ_API_KEY != '' }}
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -54,14 +57,14 @@ jobs:
         run: npm ci
 
       - name: No key configured — nothing is run
-        if: ${{ secrets.GROQ_API_KEY == '' }}
+        if: ${{ env.HAS_KEY != 'true' }}
         run: echo "::warning::GROQ_API_KEY is not set (Settings → Secrets and variables → Actions). No request was made and no file was written. See RUN_EVAL_ON_GITHUB_RU.md."
 
       - name: Validate suites and grading (dry run, no key, no network)
         run: node scripts/run-multimodel-eval.mjs --dry-run
 
       - name: Run the evaluation against Groq
-        if: ${{ secrets.GROQ_API_KEY != '' }}
+        if: ${{ env.HAS_KEY == 'true' }}
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           TRIALS: ${{ inputs.trials || '2' }}
@@ -89,7 +92,7 @@ jobs:
           retention-days: 30
 
       - name: Commit the results file to main (only that file, only if changed)
-        if: ${{ secrets.GROQ_API_KEY != '' }}
+        if: ${{ env.HAS_KEY == 'true' }}
         env:
           FILE: data/benchmarks/multimodel-mcp-2026-12.json
         run: |
