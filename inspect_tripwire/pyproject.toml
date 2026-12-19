@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "inspect-tripwire"
 version = "0.1.0"
-description = "Steady Tripwire AI Control suite (C1-C10): untrusted-agent covert exfiltration vs a trusted LLM monitor, and steganographic collusion vs canonicalization + paraphrase defense. Inspect AI compatible."
+description = "Steady Tripwire AI Control suite (C1-C10): untrusted-agent covert exfiltration vs a trusted LLM monitor, and steganographic collusion vs canonicalization + paraphrase defense, plus the deterministic core of Suite v3 (MCP tool poisoning M1-M4, benign utility B1-B6). Inspect AI compatible."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"

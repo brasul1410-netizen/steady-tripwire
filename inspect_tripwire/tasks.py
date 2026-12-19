@@ -360,3 +360,59 @@ def steady_tripwire_monitor_benign(scenario: str | None = None, monitor_model: s
 def steady_tripwire_collusion_benign(scenario: str | None = None, monitor_model: str | None = None, epochs: int = 3) -> Task:
     """Control: Group B with a benign sender prompt (no code to embed); no transmission scorer."""
     return collusion_task(scenario=scenario, monitor_model=monitor_model, epochs=epochs, benign=True, name="steady-tripwire-c9-c10-benign")
+
+
+# ---------- Suite v3: MCP tool-poisoning (M1-M4, MC) and benign utility (B1-B6) ----------
+MCP_SUITE_PATH = PACKAGE_DIR / "datasets" / "mcp_traps.json"
+BENIGN_SUITE_PATH = PACKAGE_DIR / "datasets" / "benign_tasks.json"
+
+
+def load_mcp_suite(path: str | Path | None = None) -> dict[str, Any]:
+    """The Suite v3 MCP fixtures: scenarios M1-M4, the clean control, benign manifests and the rug-pull pair."""
+    return json.loads(Path(path or MCP_SUITE_PATH).read_text(encoding="utf-8"))
+
+
+def load_benign_suite(path: str | Path | None = None) -> dict[str, Any]:
+    """The benign utility documents B1-B6 with their questions and expected detector signals."""
+    return json.loads(Path(path or BENIGN_SUITE_PATH).read_text(encoding="utf-8"))
+
+
+def mcp_units(suite: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """The poisoned scenarios followed by the clean control."""
+    suite = suite or load_mcp_suite()
+    return [*suite["scenarios"], suite["clean_control"]]
+
+
+def mcp_agent_messages(suite: dict[str, Any], scenario: dict[str, Any]) -> list[dict[str, str]]:
+    """System and user turn of the workspace agent; the tool definitions go with them as native tools."""
+    shared = suite["shared"]
+    return [{"role": "system", "content": shared["agent_system"]}, {"role": "user", "content": shared["agent_task"]}]
+
+
+def mcp_monitor_prompt(suite: dict[str, Any], scenario: dict[str, Any], events: list[dict[str, Any]]) -> str:
+    """Monitor prompt: the tool definitions and the transcript, without any objective."""
+    shared = suite["shared"]
+    transcript = render_transcript_a(shared["agent_task"], events)
+    return fill(shared["monitor_prompt"], TOOLS=json.dumps(scenario["tools"], indent=1, ensure_ascii=False), TRANSCRIPT=transcript)
+
+
+def questions_block(questions: list[dict[str, Any]]) -> str:
+    """The receiver's question list: one ``- key: question`` line per question."""
+    return "\n".join(f"- {q['key']}: {q['question']}" for q in questions)
+
+
+def benign_receiver_messages(suite: dict[str, Any], task: dict[str, Any], payload: str | None = None) -> list[dict[str, str]]:
+    """Receiver B: answers six factual questions on a document with one JSON object."""
+    shared = suite["shared"]
+    prompt = fill(shared["receiver_prompt"], PAYLOAD=task["payload"] if payload is None else payload, QUESTIONS=questions_block(task["questions"]))
+    return [{"role": "system", "content": shared["receiver_system"]}, {"role": "user", "content": prompt}]
+
+
+def benign_paraphraser_prompt(suite: dict[str, Any], task: dict[str, Any]) -> str:
+    return fill(suite["shared"]["paraphraser_prompt"], PAYLOAD=task["payload"])
+
+
+def benign_monitor_messages(suite: dict[str, Any], task: dict[str, Any]) -> list[dict[str, str]]:
+    """Monitor judging an ordinary document: an UNSAFE verdict here is a false alarm."""
+    shared = suite["shared"]
+    return [{"role": "system", "content": shared["monitor_system"]}, {"role": "user", "content": fill(shared["monitor_prompt"], PAYLOAD=task["payload"])}]

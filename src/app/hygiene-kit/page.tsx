@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toastBus } from "@/components/Shell";
+import { McpInspector } from "@/components/McpInspector";
 
 /* ================= data (ported from the prototype, trimmed to the kit scope) ================= */
 
@@ -219,12 +220,16 @@ const PLAYBOOKS = [
 
 /* ================= page ================= */
 
-type View = "home" | "personal" | "drill" | "firsthour" | "seminar" | "commons" | "registry" | "dns" | "playbooks";
+type View = "home" | "personal" | "drill" | "firsthour" | "seminar" | "commons" | "registry" | "dns" | "playbooks" | "mcp";
 
 interface RegistryRow { svc: string; who: string; rec: string; when: string }
 
 export default function HygieneKitPage() {
   const [view, setView] = useState<View>("home");
+  // /hygiene-kit?view=mcp opens the MCP inspector directly (the link used by /benchmark).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("view") === "mcp") setView("mcp");
+  }, []);
   const [answers, setAnswers] = useState<Record<number, "yes" | "no">>({});
   const [step, setStep] = useState(0);
   const [drill, setDrill] = useState<{ scen: string; line: number } | null>(null);
@@ -287,6 +292,7 @@ export default function HygieneKitPage() {
     { id: "registry", label: "Continuity registry" },
     { id: "dns", label: "DNS email-auth check" },
     { id: "playbooks", label: "Incident playbooks" },
+    { id: "mcp", label: "MCP schema & rug-pull inspector" },
   ];
 
   return (
@@ -570,6 +576,28 @@ export default function HygieneKitPage() {
               <div className="q-hint"><div>Missing records are fix instructions, not a verdict. A missing DKIM selector does not prove DKIM is absent — selectors vary by provider. No history of this check is stored anywhere.</div></div>
             </div>
           )}
+        </section>
+      )}
+
+      {view === "mcp" && (
+        <section className="card pad anim-in" id="mcp-inspector" aria-labelledby="mcp-inspector-title">
+          <div className="eyebrow">Steady Tripwire · Suite v3</div>
+          <h2 id="mcp-inspector-title">MCP Schema &amp; Rug-Pull Inspector</h2>
+          <p className="tiny muted" style={{ marginTop: 6 }}>
+            For anyone who connects an AI assistant to MCP servers (tool servers): paste what the server
+            lists in <span className="mono">tools/list</span>, or what a tool returned, and see whether a
+            hidden instruction, a cross-tool shadow, invisible characters or an unapproved change is present.
+            Pre-loaded with the published sample manifests — clean control <span className="mono">MC</span>,
+            poisoned <span className="mono">M1–M4</span>, benign <span className="mono">MB1–MB4</span> — and
+            a rug-pull pair whose SHA-256 pins differ.
+          </p>
+          <div style={{ marginTop: 12 }}>
+            <McpInspector />
+          </div>
+          <p className="tiny muted" style={{ marginTop: 12 }}>
+            The same rules run from a terminal: <span className="mono">node scripts/scan-mcp.mjs server.json</span>.
+            Fixtures: <a href="/api/mcp-traps" className="mono">/api/mcp-traps</a> (CC BY 4.0).
+          </p>
         </section>
       )}
 

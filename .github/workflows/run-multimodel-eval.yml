@@ -1,0 +1,106 @@
+# Cross-model evaluation on a GitHub-hosted runner (US).
+#
+# Start: GitHub → Actions → "Run Multimodel Eval" → "Run workflow".
+# Needs the repository secret GROQ_API_KEY (Settings → Secrets and variables → Actions).
+# The key exists only in this job's environment; it is never printed, written to a file or committed.
+# The runner (scripts/run-multimodel-eval.mjs) sends requests strictly one at a time (3.5 s minimum
+# gap), waits for Retry-After on HTTP 429 and writes only observed outcomes.
+# Only data/benchmarks/multimodel-mcp-2026-12.json is committed back to main, and only if it changed.
+
+name: Run Multimodel Eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      trials:
+        description: "Trials per scenario and model (2 keeps a free-tier run within its limits; 1 is the shortest)"
+        required: true
+        default: "2"
+      models:
+        description: "Optional: comma-separated Groq model ids (empty = discover live models and pick llama-3.3-70b-versatile + openai/gpt-oss-120b, with fallbacks)"
+        required: false
+        default: ""
+      suites:
+        description: "Suites to run: all | core | a comma-separated subset of control,mcp,benign"
+        required: false
+        default: "all"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: multimodel-eval
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    name: Cross-model evaluation (Groq, sequential)
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: "**/package-lock.json"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: No key configured — nothing is run
+        if: ${{ secrets.GROQ_API_KEY == '' }}
+        run: echo "::warning::GROQ_API_KEY is not set (Settings → Secrets and variables → Actions). No request was made and no file was written. See RUN_EVAL_ON_GITHUB_RU.md."
+
+      - name: Validate suites and grading (dry run, no key, no network)
+        run: node scripts/run-multimodel-eval.mjs --dry-run
+
+      - name: Run the evaluation against Groq
+        if: ${{ secrets.GROQ_API_KEY != '' }}
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TRIALS: ${{ inputs.trials || '2' }}
+          MODELS: ${{ inputs.models }}
+          SUITES: ${{ inputs.suites || 'all' }}
+        run: |
+          case "$TRIALS" in ''|*[!0-9]*) echo "::error::trials must be a whole number"; exit 2;; esac
+          case "$SUITES" in *[!a-z,]*) echo "::error::suites may contain only the words control, mcp, benign, all, core and commas"; exit 2;; esac
+          ARGS=(--trials "$TRIALS" --suites "$SUITES")
+          [ -n "$MODELS" ] && ARGS+=(--models "$MODELS")
+          echo "arguments: ${ARGS[*]}"
+          node scripts/run-multimodel-eval.mjs "${ARGS[@]}"
+
+      - name: Upload raw run output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: multimodel-eval-run-${{ github.run_number }}
+          path: |
+            data/benchmarks/multimodel-mcp-2026-12.json
+            data/benchmarks/*.partial-*.json
+            .data/multimodel-checkpoint.json
+            .data/multimodel-checkpoint.json.report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Commit the results file to main (only that file, only if changed)
+        if: ${{ secrets.GROQ_API_KEY != '' }}
+        env:
+          FILE: data/benchmarks/multimodel-mcp-2026-12.json
+        run: |
+          if [ ! -f "$FILE" ]; then
+            echo "::warning::the run did not write $FILE (nothing to commit)"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$FILE"
+          if git diff --cached --quiet; then echo "results unchanged — nothing to commit"; exit 0; fi
+          git commit -m "bench: cross-model evaluation run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "pushed $FILE to main"

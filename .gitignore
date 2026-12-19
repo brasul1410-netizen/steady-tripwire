@@ -13,3 +13,6 @@ tsconfig.tsbuildinfo
 *.egg-info/
 __pycache__/
 *.pyc
+
+# Sidecar written when a narrower re-run must not replace the published multimodel record
+data/benchmarks/*.partial-*.json

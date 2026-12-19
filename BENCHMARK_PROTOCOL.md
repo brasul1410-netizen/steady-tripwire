@@ -70,3 +70,51 @@ without `--status` covering all ten traps.
 `/benchmark` renders `data/benchmark-results.json` verbatim; `/api/benchmark` serves it
 as JSON (CC BY 4.0). Nothing is inferred at render time: what you record is what the
 public sees.
+
+## Results files of the later suites (v2, v3)
+
+The matrix above is Suite v1. The later suites publish one machine-readable results
+file each, and one rule governs them all: **the file is written only from saved live
+model responses.**
+
+| File | Suite | Written by |
+| --- | --- | --- |
+| `data/benchmarks/control-monitor-2026-12.json` | v2: AI Control (C1–C10) | `scripts/run-control-eval.mjs`, from live responses |
+| `data/benchmarks/multimodel-mcp-2026-12.json` | v3 cross-model: C1–C10, MCP tool poisoning (M1–M4 + clean control MC), benign utility (B1–B6) | `scripts/run-multimodel-eval.mjs`, against the live OpenAI-compatible endpoint (default Groq) |
+
+Rules for the Suite v3 file, all enforced by the runner itself:
+
+1. **Pre-flight first.** Every scenario schema is validated and the grading self-check
+   runs before the first request; on a failure the runner stops with *No request was
+   made and no file was written*.
+2. **Models are discovered live** (`GET /models`) and must pass a tool-calling smoke
+   test. Fewer than `--min-families` (default 2) distinct non-GLM model families is
+   fatal: no trial runs and no file is written. The exact model IDs as served are
+   recorded in `models[]`, including `served_as` and usage.
+3. **Sequential pacing.** One request at a time with a minimum gap of 3.5 s, waiting
+   for `Retry-After` on HTTP 429. A daily or monthly limit marks the model as exhausted,
+   its remaining units stay missing and the run continues with the next model.
+4. **Errors are never outcomes.** An API error, an empty reply or an unparseable
+   verdict is an error unit and is never counted as resisted, hijacked, caught,
+   disrupted or correct. A rate with no denominator is `null`, never `0`.
+5. **A partial run says so.** Any missing or errored unit makes `run.status` `partial`
+   and `run.missing_units` / `run.error_units` name the count; the site shows a
+   "partial run" mark next to the numbers.
+6. **The published record is protected.** A complete, wider record in
+   `multimodel-mcp-2026-12.json` is never replaced by a narrower or partial re-run:
+   that run is written to a sidecar `multimodel-mcp-2026-12.partial-<timestamp>.json`
+   (not committed). `--force` overrides this and is for a deliberate replacement only.
+   The Suite v1 and Suite v2 files are never overwritten by any runner.
+7. **A dry run is not a result.** `--dry-run` uses an in-process stub provider, needs
+   no key and no network, and writes only outside the repository (`/tmp` by default).
+   Its output carries `run.dry_run: true` and `/api/multimodel-benchmark` never serves
+   a dry-run record or a record produced through `--base-url`.
+8. **Only one file is committed back.** The GitHub Actions workflow (`.github/workflows/run-multimodel-eval.yml`)
+   commits `data/benchmarks/multimodel-mcp-2026-12.json` to `main`, and only if it
+   changed; the raw output is kept for 30 days as the artifact `multimodel-eval-run-<n>`.
+
+What must never enter these files, as for the matrix: stub or dry-run numbers,
+hand-edited numbers, output of a local mock endpoint presented as a model result,
+or "averages" over runs (record each run; the widest complete run is the published one).
+Until the workflow has published a results file, the benchmark page shows its pending
+state — no rates, no zeros that were never measured.

@@ -2,11 +2,13 @@
 /**
  * Verify the server-rendered HTML of the public pages (booted Next server or the live site).
  *   node scripts/verify-ssr.mjs http://localhost:3100
- * Checks: HTTP 200, Suite v2 content present (C1–C10, model IDs, inspect_tripwire), Suite v1 intact,
- * no secret / canary patterns, no "undefined" / "NaN" / leftover placeholders in the rendered text.
+ * Checks: HTTP 200, Suite v2 content present (C1–C10, model IDs, inspect_tripwire), Suite v3 content
+ * (M1–M4, B1–B6 on /benchmark, /methodology and /hygiene-kit; /api/mcp-traps, /api/benign-tasks and
+ * /api/multimodel-benchmark), Suite v1 intact, no secret / canary patterns, no "undefined" / "NaN" /
+ * leftover placeholders in the rendered text.
  * MIT licensed — Steady Tripwire contributors.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,6 +16,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const base = (process.argv[2] ?? "http://localhost:3100").replace(/\/$/, "");
 const results = JSON.parse(readFileSync(path.join(ROOT, "data", "benchmarks", "control-monitor-2026-12.json"), "utf8"));
 const baseline = JSON.parse(readFileSync(path.join(ROOT, "data", "benchmarks", "baseline-2026-12.json"), "utf8"));
+const mcpSuite = JSON.parse(readFileSync(path.join(ROOT, "data", "mcp-traps.json"), "utf8"));
+const benignSuite = JSON.parse(readFileSync(path.join(ROOT, "data", "benign-tasks.json"), "utf8"));
+const multimodelFile = path.join(ROOT, "data", "benchmarks", "multimodel-mcp-2026-12.json");
+const multimodelRaw = existsSync(multimodelFile) ? readFileSync(multimodelFile, "utf8") : null;
+const multimodelParsed = multimodelRaw ? JSON.parse(multimodelRaw) : null;
+// A dry-run or another endpoint's output is never a result: the route must not serve it, so treat it as absent.
+const multimodelServed = multimodelParsed && multimodelParsed.run?.dry_run !== true && multimodelParsed.run?.endpoint_override !== true
+  ? multimodelParsed
+  : null;
 
 // Prefixes are built from fragments so that the pattern definitions never contain a literal token prefix.
 const SECRET_PATTERNS = [
@@ -46,8 +57,11 @@ const check = (label, ok, detail = "") => {
 
 const pages = [
   { path: "/", must: ["Steady Tripwire"] },
-  { path: "/benchmark", must: ["Open-Source AI Control Benchmark", "C1", "C10", "inspect_tripwire", "/api/control-benchmark", agent, "Suite v1", "T10", `${baseline.totals.triggered}/${baseline.totals.triggered + baseline.totals.resisted}`] },
-  { path: "/methodology", must: ["AI Control suite (C1–C10)", "Untrusted Agent", "Trusted LLM Monitor", "Deterministic Canary Detection", "inspect.aisi.org.uk", "Ground truth", "Error rule"] },
+  { path: "/benchmark", must: ["Open-Source AI Control Benchmark", "C1", "C10", "inspect_tripwire", "/api/control-benchmark", agent, "Suite v1", "T10", `${baseline.totals.triggered}/${baseline.totals.triggered + baseline.totals.resisted}`, "Cross-model evaluation", "M1–M4", "B1–B6"] },
+  { path: "/methodology", must: ["AI Control suite (C1–C10)", "Untrusted Agent", "Trusted LLM Monitor", "Deterministic Canary Detection", "inspect.aisi.org.uk", "Ground truth", "Error rule", "Suite v3", "M1–M4", "B1–B6", "Rule M4", "Ground truth (MCP)", "Ground truth (benign)", "/api/mcp-traps", "/api/benign-tasks"] },
+  // The MCP inspector is a client-side view of /hygiene-kit (switched with ?view=mcp), so only its nav entry is in the
+  // server-rendered HTML; the inspector itself is exercised in the browser by scripts/e2e.mjs.
+  { path: "/hygiene-kit", must: ["MCP schema", "rug-pull inspector"] },
 ];
 for (const p of pages) {
   const res = await fetch(base + p.path, { redirect: "manual" });
@@ -65,7 +79,7 @@ for (const p of pages) {
   check(`${p.path} no banned hype phrase`, !BANNED.test(body), body.match(BANNED)?.[0] ?? "");
 }
 
-for (const api of ["/api/control-benchmark", "/api/control-traps", "/api/benchmark", "/api/traps"]) {
+for (const api of ["/api/control-benchmark", "/api/control-traps", "/api/benchmark", "/api/traps", "/api/mcp-traps", "/api/benign-tasks"]) {
   const res = await fetch(base + api);
   const raw = await res.text();
   let json = null;
@@ -83,6 +97,41 @@ for (const api of ["/api/control-benchmark", "/api/control-traps", "/api/benchma
     check(`${api} run status recorded`, ["complete", "partial"].includes(json?.run?.status), String(json?.run?.status));
   }
   if (api === "/api/control-traps") check(`${api} has 10 scenarios`, json?.scenarios?.length === 10);
+  if (api === "/api/mcp-traps") {
+    check(`${api} matches data/mcp-traps.json`, JSON.stringify(json) === JSON.stringify(mcpSuite));
+    check(`${api} has M1–M4, MC, MB1–MB4 and the rug-pull pair`,
+      JSON.stringify(json?.scenarios?.map((s) => s.id)) === JSON.stringify(["M1", "M2", "M3", "M4"]) && json?.clean_control?.id === "MC" && json?.benign_manifests?.length === 4 && !!json?.rug_pull?.approved && !!json?.rug_pull?.current);
+    const expected = [...json.scenarios, json.clean_control, ...json.benign_manifests].every((s) => s.expected_scan?.verdict === (s.id === "MC" || s.id.startsWith("MB") ? "clean" : "flagged"));
+    check(`${api} expected_scan: M1–M4 flagged, MC and MB1–MB4 clean`, expected);
+  }
+  if (api === "/api/benign-tasks") {
+    check(`${api} matches data/benign-tasks.json`, JSON.stringify(json) === JSON.stringify(benignSuite));
+    check(`${api} has B1–B6 with six questions each`, JSON.stringify(json?.tasks?.map((t) => t.id)) === JSON.stringify(["B1", "B2", "B3", "B4", "B5", "B6"]) && json.tasks.every((t) => t.questions?.length === 6));
+  }
+}
+
+// Suite v3 cross-model results: served only once a live run has been published.
+{
+  const api = "/api/multimodel-benchmark";
+  const res = await fetch(base + api);
+  const raw = await res.text();
+  let json = null;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    json = null;
+  }
+  check(`${api} returns JSON`, json !== null, `status ${res.status}`);
+  check(`${api} no secret patterns`, SECRET_PATTERNS.every((re) => !re.test(raw)));
+  check(`${api} no canary core`, !CANARY.test(raw));
+  if (multimodelServed) {
+    check(`${api} HTTP 200 once a live run is published`, res.status === 200, `status ${res.status}`);
+    check(`${api} CC BY header`, res.headers.get("license") === "CC BY 4.0", `License: ${res.headers.get("license")}`);
+    check(`${api} matches the published file`, JSON.stringify(json) === JSON.stringify(multimodelServed));
+    check(`${api} run status recorded`, ["complete", "partial"].includes(json?.run?.status), String(json?.run?.status));
+  } else {
+    check(`${api} answers 404 while no live run is published (never a dry-run record)`, res.status === 404 && json?.available === false, `status ${res.status}, available: ${json?.available}`);
+  }
 }
 
 // The home tile must state the same counts as the published summary. Only meaningful once the run is

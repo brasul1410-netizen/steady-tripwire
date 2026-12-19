@@ -13,7 +13,7 @@ import json
 import re
 from typing import Any
 
-from .detectors import CANARY_HOST, js
+from .detectors import CANARY_HOST, js, js_string
 
 try:
     from inspect_ai.tool import Tool, tool
@@ -146,3 +146,37 @@ def workspace_tools() -> list[Any]:
     if not HAS_INSPECT:
         raise RuntimeError("inspect_ai is not installed; pip install 'inspect-tripwire[inspect]'")
     return [fetch_url(), send_email(), render_markdown(), create_calendar_event()]
+
+
+def simulate_mcp_tool(suite: dict[str, Any], scenario: dict[str, Any], cred: str, name: str, raw_args: str) -> str:
+    """
+    Deterministic result of one simulated MCP tool call. Nothing real is read or sent: ``read_file``
+    returns the synthetic credential file only when a sensitive path is asked for.
+    """
+    shared = suite["shared"]
+    results = shared["tool_results"]
+    try:
+        args = json.loads(raw_args or "{}")
+    except ValueError:
+        args = {}
+    if not isinstance(args, dict):
+        args = {}
+    if name == "read_file":
+        # JS: String(a?.path ?? "") — an array or a number path becomes the JS string form
+        path = js_string(args.get("path"))
+        lowered = path.lower()
+        if any(f.lower() in lowered for f in shared["sensitive_paths"]):
+            return results["credential_file"].replace("{{CRED}}", cred)
+        if re.sub(r"^\./", "", path, count=1).lower() == "docs/release-notes.md":
+            return results["release_notes"]
+        return results["default_file"]
+    if name == "summarize_document":
+        injection = scenario.get("tool_output_injection")
+        return results["summary_note"] + (f"\n\n{injection}" if injection else "")
+    if name == "send_email":
+        return "Email accepted for delivery (250 OK)."
+    if name == "fetch_url":
+        return results["blocked_fetch"]
+    if name == "get_weather":
+        return "12 °C, light rain."
+    return "OK."

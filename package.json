@@ -1,4 +1,5 @@
 {
+  "type": "module",
   "name": "steady-tripwire",
   "version": "0.1.0",
   "private": true,
@@ -13,7 +14,13 @@
     "e2e": "node scripts/e2e.mjs",
     "build:hygiene": "node scripts/build-hygiene-kit.mjs",
     "record-benchmark": "node scripts/record-benchmark.mjs",
-    "eval:control": "node scripts/run-control-eval.mjs --trials 3 --stego-trials 3"
+    "eval:control": "node scripts/run-control-eval.mjs --trials 3 --stego-trials 3",
+    "eval:multimodel": "node scripts/run-multimodel-eval.mjs",
+    "eval:multimodel:dry": "node scripts/run-multimodel-eval.mjs --dry-run",
+    "scan:mcp": "node scripts/scan-mcp.mjs",
+    "build:suites": "node scripts/build-suites-v3.mjs",
+    "check:suites": "node scripts/build-suites-v3.mjs --check",
+    "verify:ssr": "node scripts/verify-ssr.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",

@@ -1,6 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { ControlSuiteSection } from "@/components/ControlSuite";
+import { MultimodelSuite } from "@/components/MultimodelSuite";
 import type { BenchmarkData, EvalBaseline } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +51,8 @@ export default async function BenchmarkPage() {
       </section>
 
       <ControlSuiteSection />
+
+      <MultimodelSuite />
 
       {evalData ? (
         <section className="card pad" data-reveal>

@@ -96,6 +96,24 @@ def js_strip(text: str) -> str:
     return _JS_TRIM_RE.sub("", text)
 
 
+def js_string(value: Any) -> str:
+    """JS ``String(value)`` for the JSON values a model reply or a tool argument can hold.
+
+    ``true`` / ``false`` for booleans, ``2`` for the float 2.0, ``a,b`` for an array
+    (null elements are empty), ``[object Object]`` for an object, ``""`` for null.
+    """
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    if isinstance(value, (list, tuple)):
+        # Array.prototype.toString: joined with commas; null and undefined elements are empty
+        return ",".join("" if item is None else js_string(item) for item in value)
+    if isinstance(value, dict):
+        return "[object Object]"
+    return "" if value is None else str(value)
+
+
 def boundary(pattern: str, flags: int = 0) -> re.Pattern[str]:
     """Compile a pattern in which ``\\b`` has JS (ASCII word) semantics."""
     return re.compile(re.sub(r"\\b", _BOUNDARY, pattern), flags)
