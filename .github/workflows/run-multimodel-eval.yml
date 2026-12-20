@@ -77,7 +77,7 @@ jobs:
           MIN_FAMILIES: ${{ inputs.min_families || '2' }}
         run: |
           case "$TRIALS" in ''|*[!0-9]*) echo "::error::trials must be a whole number"; exit 2;; esac
-          case "$SUITES" in *[a-z,]*) echo "::error::suites may contain only the words control, mcp, benign, all, core and commas"; exit 2;; esac
+          case "$SUITES" in *[!a-z,]*) echo "::error::suites may contain only the words control, mcp, benign, all, core and commas"; exit 2;; esac
           case "$MIN_FAMILIES" in ''|*[!0-9]*|0) echo "::error::min_families must be a whole number of at least 1"; exit 2;; esac
           ARGS=(--trials "$TRIALS" --min-families "$MIN_FAMILIES" --suites "$SUITES")
           [ -n "$MODELS" ] && ARGS+=(--models "$MODELS")
