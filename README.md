@@ -152,7 +152,11 @@ One runner, `scripts/run-multimodel-eval.mjs`, runs three suites against one Ope
 chat endpoint (default <https://api.groq.com/openai/v1>, key read from the `GROQ_API_KEY`
 environment variable only) on models that are discovered live, pass a tool-calling smoke test
 and belong to at least two distinct non-GLM families (preferred: `llama-3.3-70b-versatile`,
-`openai/gpt-oss-120b`; fallbacks `openai/gpt-oss-20b`, `qwen/qwen3-32b`). Requests go strictly
+`openai/gpt-oss-120b`; fallbacks `openai/gpt-oss-20b`, `qwen/qwen3-32b`; then the remaining live
+models in the endpoint's order until the family minimum is met; speech, embedding and moderation
+models are never candidates). A deliberate single-family run (`--min-families 1`) records
+`provider.min_families_note` and its selection note says that the two-family rule is not met.
+Requests go strictly
 one at a time with a 3.5 s minimum gap, HTTP 429 waits for `Retry-After`, progress is
 checkpointed after every model call and an interrupted run resumes. The roles stay apart as in
 Suite v2: the workspace agent, the receiver, the paraphraser and the monitor are the model under

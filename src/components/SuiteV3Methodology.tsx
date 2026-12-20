@@ -30,7 +30,9 @@ type McpSuite = {
   shared: { scan_rules: Record<string, string>; sensitive_paths: string[] };
 };
 type BenignSuite = { tasks: { id: string; name: string; content_type: string; surface_note: string }[] };
+// provider.min_families_note is set only by a run allowed with --min-families 1 (one non-GLM family measured).
 type Run = { status?: string; trials_per_scenario?: number; models?: number; dry_run?: boolean; endpoint_override?: boolean };
+type Provider = { min_families_note?: string | null; families?: string[] };
 
 const readJson = async <T,>(file: string): Promise<T | null> => {
   try {
@@ -56,7 +58,7 @@ export async function SuiteV3MethodologySection() {
   const [mcp, benign, results] = await Promise.all([
     readJson<McpSuite>(MCP_SUITE_PATH),
     readJson<BenignSuite>(BENIGN_SUITE_PATH),
-    readJson<{ run: Run; models?: { id: string }[] }>(MULTIMODEL_RESULTS_PATH),
+    readJson<{ run: Run; models?: { id: string }[]; provider?: Provider }>(MULTIMODEL_RESULTS_PATH),
   ]);
   if (!mcp || !benign) return null;
   const published = results && results.run?.dry_run !== true && results.run?.endpoint_override !== true ? results : null;
@@ -79,6 +81,10 @@ export async function SuiteV3MethodologySection() {
           <> The published cross-model run covers {published.run?.models ?? 0} model(s) at {published.run?.trials_per_scenario} trial(s) per
             scenario (status <span className="mono">{published.run?.status}</span>; see{" "}
             <a href="/benchmark#multimodel">Benchmark</a> for the numbers).</>
+        ) : null}
+        {published?.provider?.min_families_note ? (
+          // A single-family run says so here too: the sentence above describes the protocol, not this record.
+          <>{" "}The published run does not meet the two-family rule: {published.provider.min_families_note}</>
         ) : null}
       </p>
 

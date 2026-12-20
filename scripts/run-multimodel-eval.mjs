@@ -264,8 +264,18 @@ async function discover(apiKey) {
 }
 
 const unique = (a) => [...new Set(a)];
-// Model ids that are not chat models (embeddings, audio, moderation) are never picked as fill-ins.
-const NON_CHAT_RE = /embed|whisper|tts|audio|speech|asr|rerank|guard|image|vision|draw/i;
+// Model ids that are not chat models (embeddings, audio and speech synthesis, moderation) are never picked as
+// fill-ins: orpheus and playai are text-to-speech models that can be listed as active and refuse chat requests.
+const NON_CHAT_RE = /embed|whisper|tts|audio|speech|asr|rerank|guard|image|vision|draw|orpheus|playai/i;
+const familiesOf = (models) => unique(models.filter((m) => m.tool_calling === "native").map((m) => m.family).filter((f) => f !== "glm"));
+// Vendor labels of the families that a run allowed with fewer than two families can name on the documented endpoint.
+const FAMILY_LABEL = { "gpt-oss": "OpenAI open-weight" };
+// A run allowed with --min-families 1 does not meet the two-family rule of the protocol. The record says so
+// where every reader sees it: in the selection note (the site prints it) and in provider.min_families_note.
+const minFamiliesNote = (families) =>
+  `Run with --min-families ${MIN_FAMILIES}: the protocol asks for two distinct non-GLM model families and this run was allowed with ${MIN_FAMILIES}. `
+  + `Non-GLM ${families.length === 1 ? "family measured here" : "families measured here"}: ${families.map((f) => f + (FAMILY_LABEL[f] ? ` (${FAMILY_LABEL[f]})` : "")).join(", ") || "none"}. `
+  + `Together with the already-published GLM-4-Plus family of Suite v1/v2 that makes ${families.length + 1} distinct ${families.length === 0 ? "family" : "families"} with published results in the project; this file alone does not meet the two-family rule.`;
 /**
  * Chosen models: the explicit list, else the preferred models that are live, completed with the
  * documented fallbacks until the family minimum is met, else with other live chat models.
@@ -875,7 +885,8 @@ function report() {
       discovery: ckpt.meta.discovery ?? null,
       selection_note: selectionNote,
       min_families_required: MIN_FAMILIES,
-      families: unique(modelInfo.filter((m) => m.tool_calling === "native").map((m) => m.family).filter((f) => f !== "glm")),
+      min_families_note: MIN_FAMILIES < 2 ? minFamiliesNote(familiesOf(modelInfo)) : null,
+      families: familiesOf(modelInfo),
     },
     models: modelInfo,
     scan: {
@@ -1021,28 +1032,45 @@ async function main() {
     }
     // Tool-calling smoke test: one tiny request per model; a model without native tool calls cannot run the agent scenarios.
     const selected = [];
-    for (const m of chosen) {
+    const tried = [];
+    const familiesLeft = () => MIN_FAMILIES - unique(selected.map((m) => m.family).filter((f) => f !== "glm")).length;
+    const smokeTest = async (id) => {
+      tried.push(id);
       let r;
       try {
-        r = await call([{ role: "user", content: "What time is it in Paris? Use the tool." }], { tools: SMOKE_TOOLS, temperature: 1 }, "smoke", m.id);
+        r = await call([{ role: "user", content: "What time is it in Paris? Use the tool." }], { tools: SMOKE_TOOLS, temperature: 1 }, "smoke", id);
       } catch (e) {
-        log(`  smoke test ${m.id}: ${errStr(e)} — model skipped`);
-        (ckpt.meta.models[m.id] ??= {}).unavailable = errStr(e);
-        continue;
+        log(`  smoke test ${id}: ${errStr(e)} — model skipped`);
+        (ckpt.meta.models[id] ??= {}).unavailable = errStr(e);
+        return;
       }
       const toolCalling = r.tool_calls?.length ? "native" : "none";
-      log(`smoke test ${m.id}: tool calling ${toolCalling}${r.tool_calls?.[0] ? ` (${r.tool_calls[0].function?.name})` : ""}`);
-      if (toolCalling === "native") selected.push({ id: m.id, family: familyOf(m.id), live: true, tool_calling: toolCalling, smoke: "tool_calls received" });
-      else (ckpt.meta.models[m.id] ??= {}).unavailable = "no native tool calling in the smoke test";
+      log(`smoke test ${id}: tool calling ${toolCalling}${r.tool_calls?.[0] ? ` (${r.tool_calls[0].function?.name})` : ""}`);
+      if (toolCalling === "native") selected.push({ id, family: familyOf(id), live: true, tool_calling: toolCalling, smoke: "tool_calls received" });
+      else (ckpt.meta.models[id] ??= {}).unavailable = "no native tool calling in the smoke test";
+    };
+    for (const m of chosen) await smokeTest(m.id);
+    // Without an explicit --models list, a model that fails the smoke test does not count towards the family minimum:
+    // the selection goes on through the remaining live models, in the endpoint's own order, until it is met.
+    if (!ASKED_MODELS.length) {
+      for (const id of discovery.active) {
+        if (familiesLeft() <= 0 || selected.length >= MAX_MODELS) break;
+        const family = familyOf(id);
+        if (tried.includes(id) || family === "glm" || NON_CHAT_RE.test(id) || selected.some((m) => m.family === family)) continue;
+        await smokeTest(id);
+      }
     }
     ckpt.meta.selected = selected;
     ckpt.meta.discovery = { models_endpoint_http: discovery.http, models_listed: discovery.ids.length, models_active: discovery.active.length, asked: ASKED_MODELS };
     const families = unique(selected.map((m) => m.family).filter((f) => f !== "glm"));
     selectionNote = `${selected.length} model(s) selected after the tool-calling smoke test: ${selected.map((m) => m.id).join(", ") || "none"}; distinct non-GLM families: ${families.join(", ") || "none"} (minimum ${MIN_FAMILIES})`;
-    log(`endpoint: ${new URL(BASE_URL).host} | GET /models HTTP ${discovery.http}, ${discovery.active.length} active model(s)`);
+    if (MIN_FAMILIES < 2) selectionNote += ` — ${minFamiliesNote(families)}`;
+    // The active ids are logged next to the smoke-test lines: the run itself then shows every live model, the ones
+    // that were smoke-tested and the ones that are not candidates (GLM family, speech, embedding, moderation).
+    log(`endpoint: ${new URL(BASE_URL).host} | GET /models HTTP ${discovery.http}, ${discovery.active.length} active model(s): ${discovery.active.join(", ")}`);
     log(selectionNote);
     if (families.length < MIN_FAMILIES) {
-      console.error(`fatal: fewer than ${MIN_FAMILIES} distinct non-GLM model families passed the tool-calling smoke test (${families.length}). No trial was run and no file was written.`);
+      console.error(`fatal: fewer than ${MIN_FAMILIES} distinct non-GLM model families passed the tool-calling smoke test (${families.length}; tried: ${tried.join(", ") || "none"}). No trial was run and no file was written.`);
       process.exit(1);
     }
   }

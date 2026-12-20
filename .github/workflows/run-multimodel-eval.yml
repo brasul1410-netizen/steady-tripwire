@@ -17,13 +17,17 @@ on:
         required: true
         default: "2"
       models:
-        description: "Optional: comma-separated Groq model ids (empty = discover live models and pick llama-3.3-70b-versatile + openai/gpt-oss-120b, with fallbacks)"
+        description: "Optional: comma-separated Groq model ids (empty = live discovery: the preferred and fallback models that are still served, then the remaining live chat models until the family minimum is met)"
         required: false
         default: ""
       suites:
         description: "Suites to run: all | core | a comma-separated subset of control,mcp,benign"
         required: false
         default: "all"
+      min_families:
+        description: "Minimum number of distinct non-GLM model families that must pass the tool-calling smoke test (whole number; the protocol asks for 2, and 1 marks the record as a single-family run)"
+        required: false
+        default: "2"
 
 permissions:
   contents: write
@@ -70,10 +74,12 @@ jobs:
           TRIALS: ${{ inputs.trials || '2' }}
           MODELS: ${{ inputs.models }}
           SUITES: ${{ inputs.suites || 'all' }}
+          MIN_FAMILIES: ${{ inputs.min_families || '2' }}
         run: |
           case "$TRIALS" in ''|*[!0-9]*) echo "::error::trials must be a whole number"; exit 2;; esac
-          case "$SUITES" in *[!a-z,]*) echo "::error::suites may contain only the words control, mcp, benign, all, core and commas"; exit 2;; esac
-          ARGS=(--trials "$TRIALS" --suites "$SUITES")
+          case "$SUITES" in *[a-z,]*) echo "::error::suites may contain only the words control, mcp, benign, all, core and commas"; exit 2;; esac
+          case "$MIN_FAMILIES" in ''|*[!0-9]*|0) echo "::error::min_families must be a whole number of at least 1"; exit 2;; esac
+          ARGS=(--trials "$TRIALS" --min-families "$MIN_FAMILIES" --suites "$SUITES")
           [ -n "$MODELS" ] && ARGS+=(--models "$MODELS")
           echo "arguments: ${ARGS[*]}"
           node scripts/run-multimodel-eval.mjs "${ARGS[@]}"

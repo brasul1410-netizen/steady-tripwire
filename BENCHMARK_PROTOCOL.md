@@ -88,9 +88,14 @@ Rules for the Suite v3 file, all enforced by the runner itself:
    runs before the first request; on a failure the runner stops with *No request was
    made and no file was written*.
 2. **Models are discovered live** (`GET /models`) and must pass a tool-calling smoke
-   test. Fewer than `--min-families` (default 2) distinct non-GLM model families is
-   fatal: no trial runs and no file is written. The exact model IDs as served are
-   recorded in `models[]`, including `served_as` and usage.
+   test. Without an explicit `--models` list, a model that fails it is skipped and the
+   next live model is tried, in the endpoint's own order, until the family minimum is
+   met (at most `--max-models`, default 4); speech, embedding and moderation models are
+   never candidates. Fewer than `--min-families` (default 2) distinct non-GLM model
+   families is fatal: no trial runs and no file is written. `--min-families 1` is a
+   deliberate single-family run: its record carries `provider.min_families_note` and its
+   selection note says that the two-family rule is not met. The exact model IDs as served
+   are recorded in `models[]`, including `served_as` and usage.
 3. **Sequential pacing.** One request at a time with a minimum gap of 3.5 s, waiting
    for `Retry-After` on HTTP 429. A daily or monthly limit marks the model as exhausted,
    its remaining units stay missing and the run continues with the next model.
