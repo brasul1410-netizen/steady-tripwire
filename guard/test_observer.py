@@ -4,7 +4,7 @@ from pathlib import Path
 from tripwire import Gate, Observer, psutil
 def run():
     with tempfile.TemporaryDirectory() as name, socket.socket() as server:
-        base=Path(name)
+        base=Path(name).resolve()
         inside=base/"expected";inside.mkdir()
         a=inside/"meeting.txt";b=base/"restricted.txt"
         for p in (a,b):p.write_text("Fictional data, local only.",encoding="utf8")
@@ -33,7 +33,7 @@ input()
                     time.sleep(.01)
                 raise AssertionError("OS visibility requirement failed: "+str(ob.value.get("mode")))
             until(lambda: ob.value.get("tick",0)>0)
-            assert not ob.value["alert"] and not gate.locked
+            assert not ob.value["alert"] and not gate.locked, ("unexpected baseline",ob.value["mode"],[(Path(path).name,ok,Path(path).resolve()==a.resolve()) for pid,path,ok in ob.value["files"]],len(ob.value["peers"]))
             assert any(Path(path)==a and ok for pid,path,ok in ob.value["files"])
             start=time.monotonic()
             proc.stdin.write("next\n");proc.stdin.flush()
