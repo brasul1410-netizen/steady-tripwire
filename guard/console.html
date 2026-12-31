@@ -33,7 +33,7 @@ pre,code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#e
 <label for="folder">Expected folder · absolute path</label><input id="folder" style="width:100%" autocomplete="off">
 <label><input id="auto" type="checkbox" checked> Pause Guard on an outside file, remote endpoint or visibility gap</label>
 <div class="row"><button id="observe">Start observation</button><button id="detach">Detach</button></div>
-<p class="muted">Polling can miss short actions. Paths are compared as names, not resolved identities. Any peer, including loopback, can alert. Correlation cannot prove a transfer. Pausing Guard never kills or isolates the selected process.</p>
+<p class="muted">Sampling accelerates for the first minute and during pending approvals. Polling can miss short actions. Paths are compared as names, not resolved identities. Any peer, including loopback, can alert. Correlation cannot prove a transfer. Pausing Guard never kills or isolates the selected process.</p>
 <pre id="obs"></pre>
 <p>While paused you can acknowledge one visible path for a single process. It must be expected. Acknowledgement ends when the path disappears from a sample. A replacement between samples may be missed.</p><div id="ack"></div></details>
 <details id="folderPanel" hidden><summary>Folder alarm · Linux</summary>
@@ -77,7 +77,7 @@ function show(s){
  state=s
  const v=s.observation
  $('observe').disabled=v.mode==='not installed'||s.stopped
- $('obs').textContent=v.mode==='not installed'?'Optional dependency missing. See START_HERE.md for psutil.':v.mode+' · '+(v.label||'')+(v.pid?' · PID '+v.pid:'')+(v.tick?' · sample '+v.tick:'')+(v.truncated?' · truncated':'')+'\n'+(v.files||[]).map(([id,path,ok])=>(ok?'in scope':(v.reviewed||[]).some(([p,t])=>p===id&&path===t)?'acknowledged':'outside')+' · '+id+' · '+path).join('\n')+'\n'+(v.peers||[]).map(([id,ip,port,status])=>'network · '+id+' · '+ip+':'+port+' · '+status).join('\n')
+ $('obs').textContent=v.mode==='not installed'?'Optional dependency missing. See START_HERE.md for psutil.':v.mode+' · '+(v.label||'')+(v.pid?' · PID '+v.pid:'')+(v.tick?' · sample '+v.tick+(v.focused?' · focused':' · normal')+' · wait '+v.delayMs+' ms':'')+(v.truncated?' · truncated':'')+'\n'+(v.files||[]).map(([id,path,ok])=>(ok?'in scope':(v.reviewed||[]).some(([p,t])=>p===id&&path===t)?'acknowledged':'outside')+' · '+id+' · '+path).join('\n')+'\n'+(v.peers||[]).map(([id,ip,port,status])=>'network · '+id+' · '+ip+':'+port+' · '+status).join('\n')
  const f=s.folderWatch
  $('folderPanel').hidden=f.mode==='unavailable'
  $('alarmState').textContent=f.mode+' · '+(f.label||'')+' · '+(f.count||0)+' opens'+(f.alert?' · Check activity and detach before resuming.':'')

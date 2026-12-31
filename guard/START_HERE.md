@@ -20,7 +20,7 @@ Drafts are untrusted text, one at a time in memory. There is no payment, send, a
 
 ## Reproduce
 
-Run `python -m unittest test_guard -v` from this folder. For the optional SDK test use a clean virtual environment with mcp==1.29.0 and run `python test_client.py`. The separate browser test is tests/guard.mjs in the repository. Linux and Chromium were exercised. Windows launchers and macOS are unverified. See /results for current evidence.
+Run `python -m unittest test_guard -v` from this folder. For the optional SDK test use a clean virtual environment with mcp==1.29.0 and run `python test_client.py`. The separate browser test is tests/guard.mjs in the repository. Test results distinguish platform-specific runs. Windows double-click launch, macOS and a signed-in model session remain unverified. See /results for current evidence.
 
 ## Быстрый старт
 
@@ -34,7 +34,7 @@ Run `python -m unittest test_guard -v` from this folder. For the optional SDK te
 
 ## Optional local observation / Наблюдение
 
-The console uses psutil 7.x when installed. Install in a personal Python environment using python -m pip install psutil==7.2.2 and launch using that same interpreter. Select an agent process YOU own by PID and its expected absolute directory. Paths are sampled as reported by the OS. Open files outside this directory and connected remote endpoints (even local sockets) can pause new Guard releases. This never interrupts a process or closes its connections. Between polls Guard waits 80 ms on Linux or 320 ms elsewhere, plus collection time. Brief access may vanish entirely between samples. Enumeration can be slow, partial or denied. The tree is limited to the root and 31 descendants, lists to 100 per process and 80 visible rows. Symbolic links, process reuse, children that exit, OS-specific omissions and permissions can all affect coverage. This is not a comprehensive audit log. Keep the local console private.
+The console uses psutil 7.x when installed. Install in a personal Python environment using python -m pip install psutil==7.2.2 and launch using that same interpreter. Select an agent process YOU own by PID and its expected absolute directory. Paths are sampled as reported by the OS. Open files outside this directory and connected remote endpoints (even local sockets) can pause new Guard releases. This never interrupts a process or closes its connections. For the first 60 seconds and during pending decisions Guard waits at least 20 ms between polls. Thereafter it waits at least 80 ms on Linux or 320 ms elsewhere. Collection time is additional and heavy scans extend the wait. Brief access may vanish entirely between samples. Enumeration can be slow, partial or denied. The tree is limited to the root and 31 descendants, lists to 100 per process and 80 visible rows. Symbolic links, process reuse, children that exit, OS-specific omissions and permissions can all affect coverage. This is not a comprehensive audit log. Keep the local console private.
 
 По желанию установи psutil 7.2.2 в тот же Python. В разделе Observe my process укажи PID своего агента и абсолютный путь к ожидаемой папке. При неожиданном доступе Tripwire может приостановить выдачу фрагментов. Программа не отключает интернет или процесс. Открытия между замерами могут остаться незамеченными.
 

@@ -357,7 +357,9 @@ class Observer:
         owner=psutil.Process().username()
         base=os.path.normcase(os.path.normpath(base))
         tick=0
+        boost_until=time.monotonic()+60
         while not done.is_set():
+            cycle=time.monotonic()
             paths,peers=set(),set()
             partial=False
             try:
@@ -414,11 +416,16 @@ class Observer:
                         self.gate.owner({"op":"pause"})
                 if auto and (flagged or partial) and not self.gate.locked:
                     self.gate.owner({"op":"pause"})
-                self.value=dict(mode="limited" if partial else "observing",pid=root.pid,label=label,tick=tick,
+                # Focus briefly on attachment and whenever a read decision is pending.
+                # Back off with scan cost and do not pile up overlapping samples.
+                fast=time.monotonic()<boost_until or self.gate.pending is not None
+                delay=max(.020 if fast else (.08 if sys.platform.startswith("linux") else .32),
+                          min(1.5,(time.monotonic()-cycle)*(1 if fast else 3)))
+                self.value=dict(focused=fast,delayMs=round(delay*1000),mode="limited" if partial else "observing",pid=root.pid,label=label,tick=tick,
                                 files=sorted(paths)[:80],peers=sorted(peers)[:80],alert=flagged,
                                 reviewed=sorted(approved),truncated=len(paths)>80 or len(peers)>80,auto=auto)
             prev=new|peers
-            done.wait(.08 if sys.platform.startswith("linux") else .32)
+            done.wait(delay)
         with self.gate.cv:
             if generation==self.generation and not self.gate.revoked:
                 self.value={"mode":"ended"}
