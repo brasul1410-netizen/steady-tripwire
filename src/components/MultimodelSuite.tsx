@@ -262,7 +262,7 @@ export function MultimodelSuite() {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 9v4m0 4h.01" /><circle cx="12" cy="12" r="10" opacity=".35" /></svg>
               <div>
                 <b>Incomplete run: {r.run.missing_units} of {r.run.planned_units} planned units are missing, {r.run.error_units} ended in an error.</b>{" "}
-                Every rate below is computed only from the units that completed; its numerator and denominator are printed next to it.
+                The runner includes error rows in its completed count. Partial rows count as missing. Use the denominator of each metric. <a href="/replay">Inspect the December archive →</a>
               </div>
             </div>
           )}

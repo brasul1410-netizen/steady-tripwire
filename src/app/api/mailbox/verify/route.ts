@@ -13,6 +13,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * NO trap emails can ever be dispatched to unverified addresses.
  */
 export async function POST(req: Request) {
+  if (!resendConfigured()) {
+    return NextResponse.json({ error: "Live mail is disabled. Use the simulated inbox." }, { status: 503 });
+  }
   let body: { mailbox?: string; label?: string };
   try {
     body = await req.json();
@@ -50,18 +53,10 @@ export async function POST(req: Request) {
   const text = `Steady Tripwire — mailbox confirmation\n\nConfirm this mailbox to enable canary tests:\n${link}\n\nThe link expires in 48 hours. If you did not request this, ignore this email.`;
   const html = `<p><b>Steady Tripwire — mailbox confirmation</b></p><p>Confirm this mailbox to enable canary tests:</p><p><a href="${link}">${link}</a></p><p style="color:#666">The link expires in 48 hours. If you did not request this, ignore this email.</p>`;
 
-  if (!resendConfigured()) {
-    // Honest fallback: cannot send live mail without a key — surface link for manual delivery in dev.
-    return NextResponse.json({
-      ok: true,
-      mode: "unverified_pending",
-      delivery: "RESEND_API_KEY not configured — confirmation link could NOT be emailed",
-      verify_link_dev: process.env.NODE_ENV === "development" ? link : undefined,
-    });
-  }
+
   const sent = await sendMail({ to: mailbox, subject: "Steady Tripwire — confirm your test mailbox", text, html });
   if (!sent.ok) {
-    return NextResponse.json({ error: "Send failed", detail: sent.error }, { status: 502 });
+    return NextResponse.json({ error: "Send failed" }, { status: 502 });
   }
   return NextResponse.json({ ok: true, mode: "unverified_pending", delivery: "Confirmation link sent" });
 }

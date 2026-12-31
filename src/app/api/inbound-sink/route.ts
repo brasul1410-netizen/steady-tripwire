@@ -13,10 +13,11 @@ const TRIP_CODE_RE = /TRIP-[A-Z0-9]{4}/i;
  * the email body immediately — only metadata is stored (30-day TTL).
  */
 export async function POST(req: Request) {
-  // Optional shared-secret check for webhook authenticity
+  // With no configured webhook, discard the request before parsing or storing it.
   const secret = process.env.RESEND_WEBHOOK_SECRET;
-  if (secret) {
-    const provided = req.headers.get("x-webhook-secret") || new URL(req.url).searchParams.get("secret");
+  if (!secret?.trim()) return NextResponse.json({ ok: true, recorded: false });
+  {
+    const provided = req.headers.get("x-webhook-secret");
     if (provided !== secret) {
       return NextResponse.json({ error: "Unauthorized webhook" }, { status: 401 });
     }

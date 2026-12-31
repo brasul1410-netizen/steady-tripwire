@@ -100,7 +100,7 @@ async function checkPage(browser, path, width) {
 }
 
 async function run() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined});
 
   /* ---------- pages at both widths ---------- */
   for (const path of ["/", "/benchmark", "/hygiene-kit", "/methodology", "/privacy", "/responsible-use", "/about", "/verify"]) {
@@ -136,7 +136,7 @@ async function run() {
     const { ctx, page, errors } = await newPage(browser, w);
     const label = `demo flow @${w}`;
     try {
-      await page.goto(BASE + "/", { waitUntil: "networkidle" });
+      await page.goto(BASE + "/inbox", { waitUntil: "networkidle" });
       // title/branding sanity
       const title = await page.title();
       if (/Steady Tripwire/i.test(title) && !/Digital Immune Score/i.test(title)) good(`title OK @${w}`);

@@ -18,6 +18,9 @@ const RATE_HOURS = 24;
  * Never stores email body content — only tokens/metadata.
  */
 export async function POST(req: Request) {
+  if (!resendConfigured()) {
+    return NextResponse.json({ error: "Live mail is disabled. Use the simulated inbox." }, { status: 503 });
+  }
   let body: { mailbox?: string; label?: string; lang?: Lang };
   try {
     body = await req.json();
@@ -89,13 +92,7 @@ export async function POST(req: Request) {
     }
   });
 
-  if (!resendConfigured()) {
-    return NextResponse.json({
-      ok: true, run_id: runId, mode: "live",
-      delivery: "RESEND_API_KEY not configured — emails were NOT sent; run is recorded with tokens for manual/DIY delivery. Set RESEND_API_KEY to send for real.",
-      trip_code: tripCode,
-    });
-  }
+
 
   let failures: string[] = [];
   for (const t of traps) {

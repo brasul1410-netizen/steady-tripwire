@@ -113,7 +113,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(10,15,30,.82);
 .burger[aria-expanded="true"] span::after{top:0;transform:rotate(-45deg)}
 /* mobile drawer */
 .mnav{display:none}
-@media(max-width:760px){
+@media(max-width:960px){
   .hd{gap:8px;padding:12px 14px}
   .hd nav{display:none}
   .badge-pl{margin-left:auto;font-size:.6rem;padding:4px 8px}

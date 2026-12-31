@@ -20,7 +20,14 @@ export function getResend(): Resend | null {
 }
 
 export function resendConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY);
+  if (!process.env.RESEND_API_KEY?.trim()) return false;
+  if (process.env.NODE_ENV !== "production") return true;
+  try {
+    const origin = new URL(process.env.APP_URL || "");
+    return Boolean(origin.protocol === "https:" && process.env.RESEND_FROM?.trim()
+      && process.env.SINK_DOMAIN?.trim() && process.env.RESEND_WEBHOOK_SECRET?.trim()
+      && process.env.HMAC_SECRET?.trim() && process.env.DATABASE_URL?.trim() && !process.env.DATABASE_URL.startsWith("file:"));
+  } catch { return false; }
 }
 
 export async function sendMail(args: SendArgs): Promise<{ ok: boolean; error?: string }> {

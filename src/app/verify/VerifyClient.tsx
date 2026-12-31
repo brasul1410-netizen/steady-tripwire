@@ -58,7 +58,7 @@ export default function VerifyClient() {
       <h1>{state === "checking" ? "Checking your confirmation link…" : state === "ok" ? "Mailbox confirmed" : "Confirmation failed"}</h1>
       <p className="muted" style={{ marginTop: 10 }}>{detail}</p>
       {state !== "checking" && (
-        <a className="glass-btn btn-grad" style={{ marginTop: 18 }} href="/">Back to Tripwire</a>
+        <a className="glass-btn btn-grad" style={{ marginTop: 18 }} href="/inbox">Back to Tripwire</a>
       )}
     </section>
   );

@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./lab.css";
 import Shell from "@/components/Shell";
 
 export const metadata: Metadata = {
-  title: "Steady Tripwire — Open-Source Canary & Benchmark Suite for Inbox AI Agents",
+  title: "Steady Tripwire · AI monitor evidence and inbox permissions",
   description:
-    "Deterministic prompt-injection canary traps (T1–T10) and an honest public benchmark for AI assistants connected to email. Open source (MIT), data CC BY 4.0.",
+    "Replay historical AI monitor verdicts, compare release decisions and review inbox permissions offline. Open source (MIT), data CC BY 4.0.",
   openGraph: {
-    title: "Steady Tripwire — Canary & Benchmark Suite for Inbox AI Agents",
+    title: "Steady Tripwire · AI monitor evidence and inbox permissions",
     description:
-      "Test whether your inbox AI agent follows hidden instructions. Ten deterministic traps, honest empty states, zero fabricated results.",
+      "Replay historical monitor decisions. Review inbox permissions offline.",
     type: "website",
   },
   icons: {

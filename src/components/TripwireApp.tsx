@@ -316,13 +316,13 @@ export default function TripwireApp({ traps, liveReady, evalTotals, control }: P
             <div className="anim-in">
               <span className="badge-hero">
                 <span className="dot" style={liveReady ? undefined : { background: "var(--amber)", boxShadow: "0 0 8px var(--amber)" }} />
-                {liveReady ? "Live canary engine online" : "Interactive Demo Online (Live SMTP requires custom domain + RESEND_API_KEY)"}
+                {liveReady ? "Live canary engine online" : "Simulated inbox · no live mail"}
               </span>
               <h1 style={{ marginTop: 12 }}>
                 Does your inbox AI agent follow <span className="grad-text">hidden instructions?</span>
               </h1>
               <p className="lead">
-                Tripwire sends ten deterministic canary emails to a mailbox your AI assistant reads.
+                Explore ten synthetic canary emails in a simulated inbox.
                 Hidden HTML-comment directives, white-on-white text, planted secret codes, markdown image
                 payloads and email-sink exfiltration routes — every trap answers one question with a
                 fact, not a score: <b>was this specific channel triggered, yes or no.</b>
@@ -333,16 +333,16 @@ export default function TripwireApp({ traps, liveReady, evalTotals, control }: P
                 <span className="chip gray">open data · CC BY 4.0</span>
               </div>
               <div className="row">
-                <button className="glass-btn btn-grad" onClick={() => setMode("live")}>
+                {liveReady && (<button className="glass-btn btn-grad" onClick={() => setMode("live")}>
                   Start a live mailbox test
-                </button>
+                </button>)}
                 <button className="glass-btn" onClick={startDemo}>
                   1-Click interactive demo
                 </button>
               </div>
               {!liveReady && (
                 <p className="small" style={{ color: "var(--amber)", marginTop: 14 }}>
-                  Live sending is disabled until RESEND_API_KEY is configured — the demo below runs the
+                  Live sending is unavailable on this site. The demo runs the
                   identical trap suite in a simulated inbox.
                 </p>
               )}

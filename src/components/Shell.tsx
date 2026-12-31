@@ -119,10 +119,13 @@ export function Toasts() {
 /* ── animated shell: header + mobile drawer + burger ─────────────── */
 const GITHUB_URL = "https://github.com/brasul1410-netizen/steady-tripwire";
 const NAV = [
-  { href: "/", label: "Tripwire" },
+  { href: "/replay", label: "Replay" },
+  { href: "/compare", label: "Compare" },
+  { href: "/field", label: "Field kit" },
+  { href: "/inbox", label: "Inbox" },
   { href: "/benchmark", label: "Benchmark" },
-  { href: "/methodology", label: "Methodology" },
-  { href: "/hygiene-kit", label: "Hygiene Kit" },
+
+
 ];
 
 function GitHubMark({ size = 16 }: { size?: number }) {
@@ -182,6 +185,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   const mobileLinks = [
     ...NAV,
+    { href: "/methodology", label: "Methodology" },
+    { href: "/hygiene-kit", label: "Hygiene kit" },
     { href: "/about", label: "About" },
     { href: "/privacy", label: "Privacy" },
     { href: "/responsible-use", label: "Responsible use" },
@@ -214,7 +219,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <span>GitHub</span>
             </a>
           </nav>
-          <span className="badge-pl">v0.1 · Open Beta</span>
+          <span className="badge-pl">MIT · Open data</span>
           <button
             className="burger"
             aria-expanded={open}

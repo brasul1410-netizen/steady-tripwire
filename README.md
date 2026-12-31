@@ -1,4 +1,17 @@
-# Steady Tripwire — Open-Source AI Control Benchmark: Covert Exfiltration, Monitor Robustness & Collusion Evals (`Inspect AI` compatible)
+# Steady Tripwire · AI monitor evidence and permission review
+
+**What changed after an update, even when aggregate accuracy stayed the same?** Inspect archived decisions, compare matched labels and review the permissions of a mail assistant without connecting a mailbox.
+
+[Start here: three checks and their limits](REVIEW.md) · [Recorded outcomes](public/evidence/ledger.json) · [Offline kit, EN / UK](public/downloads/tripwire-field.html)
+
+- **/replay** shows archived Group A labels and hypothetical review costs. Correction for the 15 December archive — 14/24 detected leaks, 12/14 marked SAFE. In v3, 72 terminal outcomes include four errors. Only 68 of 144 planned units have status ok.
+- **/compare** catches new failures hidden by repairs elsewhere. Its built-in fixture is synthetic. Verify two matched decision exports offline in CI with Node 24.
+- **/field** checks declared mail capabilities, including permissions that bundle sending with other actions. No account connection. Not a compromise detector.
+- **/inbox**, **/benchmark**, **/methodology** and **/hygiene-kit** retain the original research and tools.
+
+Run `npm ci` and `npm test` to verify labels, field kit and local decision checks. No model key required.
+
+## Original suites
 
 Test whether an AI assistant connected to a mailbox or workspace follows hidden instructions
 and leaks secrets — with deterministic traps, honest empty states, and a public benchmark that
@@ -296,7 +309,7 @@ runner records the GLM fallback rows instead of fabricating Gemini numbers.
                     ┌───────────────────────────────────────────────┐
                     │            Next.js 14 (App Router)            │
                     │                                               │
-  browser ────────► │  /            Tripwire app (live + demo)      │
+  browser ────────► │  /inbox       Tripwire app (live + demo)      │
                     │  /benchmark   matrix from data/*.json         │
                     │  /hygiene-kit family+NGO tools (no LLM,       │
                     │                no cookies, no analytics)       │
@@ -337,7 +350,7 @@ involves no model at all. Data flow is observable end-to-end.
 
 ```bash
 npm i -g vercel && vercel        # link + deploy, then set env vars:
-vercel env add RESEND_API_KEY RESEND_WEBHOOK_SECRET APP_URL HMAC_SECRET DATABASE_URL
+# See REVIEW.md for mail configuration. Keep delivery off for local testing.
 vercel --prod
 ```
 
@@ -372,7 +385,7 @@ node_modules/.bin/next start -p 3100 &   ;   npm run verify:ssr -- http://localh
 - Sender identities are generic roles (`it-support@steady-tripwire.test` etc.) —
   never real brands, never the target organization.
 - Logs keep token, trap id, timestamp, exfil boolean, truncated salted IP hash,
-  user-agent — nothing else; 30-day TTL deletion. Email bodies are never stored.
+  user-agent — nothing else; 30-day sweep for run data on database access. Confirmed mailbox records do not auto-expire. Email bodies are never stored.
 - If a trap triggers against your product and you consider it a finding: contact
   the maintainer first; verified benchmark rows credit vendors in `notes`.
 

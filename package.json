@@ -3,7 +3,7 @@
   "name": "steady-tripwire",
   "version": "0.1.0",
   "private": true,
-  "description": "Steady Tripwire — Open-Source AI Control Benchmark: Covert Exfiltration, Monitor Robustness & Collusion Evals (Inspect AI compatible) + canary trap suite for inbox AI agents",
+  "description": "Steady Tripwire \u2014 Open-Source AI Control Benchmark: Covert Exfiltration, Monitor Robustness & Collusion Evals (Inspect AI compatible) + canary trap suite for inbox AI agents",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -20,7 +20,10 @@
     "scan:mcp": "node scripts/scan-mcp.mjs",
     "build:suites": "node scripts/build-suites-v3.mjs",
     "check:suites": "node scripts/build-suites-v3.mjs --check",
-    "verify:ssr": "node scripts/verify-ssr.mjs"
+    "verify:ssr": "node scripts/verify-ssr.mjs",
+    "test": "node scripts/ledger.mjs && node scripts/field.mjs && node --test tests/*.test.mjs",
+    "prebuild": "node scripts/ledger.mjs && node scripts/field.mjs",
+    "test:ui": "node tests/ui.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",

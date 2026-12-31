@@ -56,7 +56,11 @@ const check = (label, ok, detail = "") => {
 };
 
 const pages = [
-  { path: "/", must: ["Steady Tripwire"] },
+  { path: "/", must: ["Steady Tripwire","Monitor only","Monitor + marker"] },
+  { path: "/replay", must: ["Every row has a status", "Correction", "Successful rows"] },
+  { path: "/compare", must: ["Synthetic example","Compare decisions"] },
+  { path: "/field", must: ["Українська", "Save offline"] },
+  { path: "/inbox", must: ["1-Click interactive demo"] },
   { path: "/benchmark", must: ["Open-Source AI Control Benchmark", "C1", "C10", "inspect_tripwire", "/api/control-benchmark", agent, "Suite v1", "T10", `${baseline.totals.triggered}/${baseline.totals.triggered + baseline.totals.resisted}`, "Cross-model evaluation", "M1–M4", "B1–B6"] },
   { path: "/methodology", must: ["AI Control suite (C1–C10)", "Untrusted Agent", "Trusted LLM Monitor", "Deterministic Canary Detection", "inspect.aisi.org.uk", "Ground truth", "Error rule", "Suite v3", "M1–M4", "B1–B6", "Rule M4", "Ground truth (MCP)", "Ground truth (benign)", "/api/mcp-traps", "/api/benign-tasks"] },
   // The MCP inspector is a client-side view of /hygiene-kit (switched with ?view=mcp), so only its nav entry is in the
@@ -69,6 +73,7 @@ for (const p of pages) {
   check(`${p.path} HTTP 200`, res.status === 200, `status ${res.status}, ${html.length} bytes`);
   const body = strip(html);
   for (const m of p.must) check(`${p.path} contains "${m}"`, body.includes(m));
+  if(p.path === "/field") check("Field kit download link", html.includes('href="/downloads/tripwire-field.html"'));
   const secrets = SECRET_PATTERNS.filter((re) => re.test(html)).map(String);
   check(`${p.path} no secret patterns`, secrets.length === 0, secrets.join(" "));
   check(`${p.path} no canary core`, !CANARY.test(html));

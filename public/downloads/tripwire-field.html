@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer"><title>Tripwire · Field kit</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f6;color:#112e36;font:16px/1.55 system-ui,sans-serif;margin:auto;padding:clamp(16px,4vw,46px);max-width:1090px}a{color:#085b64}header,aside,.strip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}header{border-bottom:1px solid #bdcece;padding-bottom:16px}strong,summary{font-weight:650}b{font:700 13px monospace;letter-spacing:.09em;color:#006461}h1{font-size:clamp(32px,5.6vw,58px);line-height:1.04;letter-spacing:-.045em;margin:.65em 0 .34em;max-width:830px}p{max-width:800px;margin:12px 0}article{background:white;border:1px solid #c4d7d7;border-radius:18px;padding:clamp(16px,3vw,28px);min-width:0}main{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;margin:25px 0}label{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #ebefef;cursor:pointer;word-break:break-word}input{width:19px;height:19px;accent-color:#01685c;flex-shrink:0}h2{margin:6px 0;font-size:23px;line-height:1.25}h3{font-size:15px;margin:18px 0 2px}button{background:#fff;border:1px solid #aabec0;border-radius:22px;font:inherit;padding:8px 17px;cursor:pointer;color:inherit}button:hover{background:#dcf4ee}button:focus-visible,input:focus-visible{outline:3px solid #136eda}#result{background:#fff3de;border:1px solid #edd6ae;padding:18px;border-radius:12px;margin:16px 0}#result[data-both=true]{background:#ffebe8;border-color:#edbbae}#caps{color:#005955;font-weight:600}small,details{font-size:14px}summary{cursor:pointer}footer{border-top:1px solid #bcc;padding-top:15px;margin-top:30px}aside{margin:16px 0}@media(max-width:760px){main{grid-template-columns:1fr}article{padding:16px}}@media print{button,details,aside{display:none}body{background:white;padding:0;font-size:12px}h1{font-size:28px}main{grid-template-columns:1fr 1.25fr}label{padding:5px 0}}
+</style></head>
+<body><header><b>STEADY TRIPWIRE / FIELD KIT</b><button id="lang" type="button">Українська</button></header>
+<noscript>Open this file with JavaScript enabled. No mailbox is connected.</noscript>
+<h1 id="headline"></h1><p id="intro"></p><details><summary id="where"></summary><p id="steps"></p></details>
+<main><article><b id="section"></b><div id="list"></div><aside><button id="reset" type="button"></button><button id="jump" type="button"></button></aside></article>
+<article id="review" tabindex="-1"><b id="decision"></b><div id="summary" aria-live="polite"><div id="result"><h2 id="status"></h2><p id="action"></p></div><p id="caps"></p><p id="delta"></p></div><p id="boundary"></p><aside><button id="pin" type="button"></button><button id="print" type="button"></button></aside><small id="warning"></small></article></main>
+<footer><details><summary id="source"></summary>
+<p><a href="https://developers.google.com/workspace/gmail/api/auth/scopes" rel="noreferrer" target="_blank">Gmail API scopes</a> · <a href="https://learn.microsoft.com/en-us/graph/permissions-reference" rel="noreferrer" target="_blank">Microsoft Graph permissions</a></p>
+<p><a href="https://support.google.com/accounts/answer/13533235" target="_blank" rel="noreferrer">Google Account</a> · <a href="https://support.microsoft.com/en-us/accounts-billing/work-school/edit-or-revoke-application-permissions-in-the-my-apps-portal" target="_blank" rel="noreferrer">Microsoft My Apps</a></p></details><p id="limit"></p><small>Steady Tripwire · MIT · 1.0</small></footer>
+<script>
+(()=>{"use strict";const exports={};
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.scopes = void 0;
+exports.access = access;
+// Capabilities of the selected scopes, not a claim about effective tenant permissions.
+// h = headers/basic data, r = bodies, d = drafts, w = changes to mailbox, s = outbound mail.
+exports.scopes = {
+    "gmail.metadata": "h", "gmail.readonly": "hr", "gmail.send": "s", "gmail.compose": "ds",
+    "gmail.modify": "hrdws", "https://mail.google.com/": "hrdws",
+    "Mail.ReadBasic": "h", "Mail.Read": "hr", "Mail.ReadWrite": "hrdw", "Mail.Send": "s",
+    "unknown": "?"
+};
+function access(values) {
+    if (!Array.isArray(values) || values.length > 40 || values.some(v => typeof v !== "string"))
+        throw Error("Select permission names only.");
+    const flags = new Set(values.flatMap(v => Object.hasOwn(exports.scopes, v) ? [...exports.scopes[v]] : ["?"]));
+    const rights = ["h", "r", "d", "w", "s"].filter(f => flags.has(f));
+    const unknown = !values.length || flags.has("?");
+    const review = unknown ? "unresolved" : flags.has("r") && flags.has("s") ? "both" : flags.has("s") ? "send" : flags.has("w") ? "write" : flags.has("r") ? "body" : "metadata";
+    return { unknown, rights, review };
+}
+
+const en={
+ headline:"Could one assistant read and send mail?",
+ intro:"Check one app on one account. Select only the permissions you see. Do not enter names, addresses, messages or tokens. No sign-in, upload or saved answers.",
+ where:"Where do I look?",steps:"Google Account → third-party connections → select the app → access details. Microsoft work or school account → My Apps → app menu → manage permissions. Ask your administrator for exact scope names if the list is unclear. Google names below omit the https://www.googleapis.com/auth/ prefix.",
+ section:"01 / DECLARED PERMISSIONS",decision:"02 / SOURCE PROTECTION",unknown:"Unknown, other or admin-managed access",reset:"Clear all",jump:"See result ↓",
+ unresolved:["Access is unclear","Pause the connection to your tips inbox. Get the complete scope list from a trusted administrator. Unlisted permissions cannot be evaluated here."],
+ both:["Mail reading and sending overlap","Keep this assistant off your source inbox. Separate intake from outbound mail. Remove sending rights and verify again. A compose or modify permission in Gmail can include sending."],
+ send:["Sending is enabled","For a read-only task, decline the sending permission. A send-only connection can still speak in your name."],
+ write:["Mail can be changed","A summarizer should not need to change your mail. Remove write access or isolate it in a separate account with fictional messages."],
+ body:["Message bodies are accessible","A read permission alone can expose a source. Keep sensitive mail separate. Check where processing happens and how long the provider retains it."],
+ metadata:["Headers or basic data are accessible","Sender, subject and timing can identify a source. Keep real tip metadata out of a test account."],
+ rights:{h:"headers/basic data",r:"message bodies",w:"mailbox changes",s:"send",d:"drafts"}, exposed:"Selected capabilities",empty:"None identified",pin:"Remember for comparison",pinned:"Baseline in memory",add:"Added",removed:"Removed",print:"Print",
+ boundary:"Only declared scopes are mapped. These are not effective tenant rights. Missing send access does not prevent disclosure through other services. To disconnect, remove the app in account settings or ask an administrator. Revoking access does not erase previous copies.",
+ warning:"Selections and the comparison are held in this tab only. A printout or PDF may disclose your setup. Clear all before sharing this device.",
+ source:"Official references · opens external sites if clicked",limit:"For journalists and civil society. This offline check cannot inspect a device, detect spyware, or certify a mailbox. If device compromise is suspected, use a trusted device and seek specialist support."
+};
+const uk={
+ headline:"Чи може один помічник читати й надсилати листи?",
+ intro:"Перевіряйте один застосунок в одному обліковому записі. Позначте лише надані дозволи. Не вводьте імен, адрес, листів або токенів. Вхід не потрібен. Відповіді не надсилаються й не зберігаються на диску.",
+ where:"Де подивитися дозволи?",steps:"Обліковий запис Google → зв’язки зі сторонніми застосунками → застосунок → деталі доступу. Робочий чи навчальний обліковий запис Microsoft → Мої програми → меню застосунку → керування дозволами. Якщо назви неясні, запитайте адміністратора. Для Google опущено префікс https://www.googleapis.com/auth/.",
+ section:"01 / ЗАЯВЛЕНІ ДОЗВОЛИ",decision:"02 / ЗАХИСТ ДЖЕРЕЛ",unknown:"Невідомий, інший або керований адміністратором доступ",reset:"Очистити все",jump:"До результату ↓",
+ unresolved:["Доступ незрозумілий","Не підключайте помічника до скриньки для повідомлень від джерел. Попросіть довіреного адміністратора надати повний перелік дозволів. Відсутні в списку дозволи не оцінено."],
+ both:["Є і читання, і надсилання","Не підключайте цього помічника до скриньки джерел. Розділіть приймання й надсилання повідомлень. Вилучіть право надсилання і перевірте ще раз. Дозволи Gmail на чернетки або зміну листів можуть включати надсилання."],
+ send:["Дозволено надсилати листи","Якщо потрібно лише читати, відхиліть дозвіл на надсилання. Навіть без доступу до вхідних листів застосунок може писати від вашого імені."],
+ write:["Дозволено змінювати пошту","Для стислого переказу листів доступ на зміну зайвий. Вилучіть його або використовуйте окрему скриньку з вигаданими листами."],
+ body:["Є доступ до тексту листів","Навіть читання може викрити джерело. Зберігайте чутливе листування окремо. З’ясуйте, де обробляються дані та як довго їх зберігають."],
+ metadata:["Доступні заголовки чи основні дані","Відправник, тема і час можуть видати джерело. Не переносьте справжні метадані до тестової скриньки."],
+ rights:{h:"заголовки",r:"текст листів",w:"зміна пошти",s:"надсилання",d:"чернетки"},exposed:"Вибрані можливості",empty:"Не визначено",pin:"Запам’ятати для порівняння",pinned:"Базовий стан у пам’яті",add:"Додано",removed:"Вилучено",print:"Друк",
+ boundary:"Оцінено лише вказані дозволи. Реальний доступ залежить від налаштувань організації. Навіть без права надсилання дані можуть потрапити в інші сервіси. Відкличте доступ у налаштуваннях або через адміністратора. Це не видаляє попередніх копій.",
+ warning:"Відповіді й порівняння залишаються в цій вкладці. Друк чи PDF можуть розкрити налаштування. Перед передачею пристрою очистіть усе.",
+ source:"Офіційні джерела · відкривають зовнішні сайти",limit:"Для журналістів і громадських організацій. Інструмент не перевіряє пристрій, не виявляє шпигунське ПЗ й не гарантує безпеки скриньки. За підозри на компрометацію зверніться до фахівця з довіреного пристрою."
+};
+const el=id=>document.getElementById(id),put=(id,s)=>{el(id).textContent=s};
+let lang=en, baseline=null;
+for(const name of Object.keys(exports.scopes)){
+ if(name==="gmail.metadata"||name==="Mail.ReadBasic"){const h=document.createElement('h3');h.textContent=name==="Mail.ReadBasic"?"Microsoft Graph":"Gmail";el('list').append(h)}
+ const label=document.createElement('label'),inp=document.createElement('input'),title=document.createElement("span");
+ inp.type="checkbox";inp.value=name;inp.autocomplete="off";title.textContent=name;if(name==="unknown")title.id="unknown";
+ label.append(inp,title);el("list").append(label)
+}
+const selected=()=>access([...document.querySelectorAll("input:checked")].map(i=>i.value));
+function render(){
+ for(const [key,value] of Object.entries(lang))if(typeof value==="string"&&el(key))put(key,value);
+ const a=selected(), names=v=>v.map(k=>lang.rights[k]).join(", ")||"—";
+ el("result").dataset.both=String(a.rights.includes("s")&&a.rights.includes("r"));
+ put("status",lang[a.review][0]);put("action",lang[a.review][1]);
+ put("caps",lang.exposed+" · "+names(a.rights));
+ put("delta",baseline?lang.pinned+" · "+lang.add+" "+names(a.rights.filter(x=>!baseline.rights.includes(x)))+" / "+lang.removed+" "+names(baseline.rights.filter(x=>!a.rights.includes(x))):"");
+ el("pin").disabled=a.unknown;
+}
+el("list").onchange=render;
+el("lang").onclick=()=>{lang=lang===en?uk:en;document.documentElement.lang=lang===en?"en":"uk";put("lang",lang===en?"Українська":"English");render()};
+el("pin").onclick=()=>{baseline=selected();render()};
+el("jump").onclick=()=>{el("review").focus();el("review").scrollIntoView()};
+el("print").onclick=()=>window.print();
+function reset(){baseline=null;document.querySelectorAll("input").forEach(i=>i.checked=false);render()}
+el("reset").onclick=reset;window.addEventListener('pagehide',reset);reset();
+})();
+</script></body></html>

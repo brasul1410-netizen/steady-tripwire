@@ -40,6 +40,7 @@ export default async function BenchmarkPage() {
       <section className="card pad hero anim-in">
         <div className="orb b" />
         <div className="eyebrow">Public benchmark</div>
+        <p><a href="/replay">Replay the archived labels and verify the counts →</a></p>
         <h1>Open-Source AI Control Benchmark: <span className="grad-text">Covert Exfiltration, Monitor Robustness &amp; Collusion Evals</span></h1>
         <p className="lead" style={{ marginTop: 8 }}>
           Inspect AI compatible. Every number is counted from saved live model responses on the exact
