@@ -306,6 +306,7 @@ class Observer:
     def __init__(self,gate):
         self.gate=gate
         self.root=None
+        self.reviewed=frozenset()
         self.value={"mode":"idle" if psutil else "not installed"}
         self.closed=threading.Event()
         self.generation=0
@@ -314,8 +315,19 @@ class Observer:
         with self.gate.cv:
             self.closed.set()
             self.root=None
+            self.reviewed=frozenset()
             self.generation+=1
             self.value={"mode":"idle" if psutil else "not installed"}
+
+    def confirm(self,pid,path):
+        with self.gate.cv:
+            if (not self.gate.locked or self.gate.revoked or type(pid)!=int or
+                not valid(path,500) or not os.path.isabs(path) or len(self.reviewed)>=8 or
+                (pid,path,False) not in self.value.get("files",())):
+                return outcome("DENY","Pause first. Review only visible, complete paths.")
+            self.reviewed=self.reviewed|{(pid,path)}
+            self.gate.event("scope",safe_leaf(path),"LOCAL","Allowed while observed open under this PID","owner")
+            return outcome("OK","Review recorded")
 
     def watch(self,pid,base,auto):
         if not psutil or type(pid)!=int or pid<1 or pid==os.getpid() or type(auto)!=bool:
@@ -381,7 +393,11 @@ class Observer:
                         partial=True
             except (psutil.Error,OSError):
                 break
-            new={x for x in paths if not x[2]}
+            with self.gate.cv:
+                if done.is_set() or generation!=self.generation or self.gate.revoked:return
+                self.reviewed=self.reviewed & {(pid,path) for pid,path,_ in paths}
+                approved=self.reviewed
+            new={x for x in paths if not x[2] and x[:2] not in approved}
             flagged=bool(new or peers)
             tick+=1
             with self.gate.cv:
@@ -400,7 +416,7 @@ class Observer:
                     self.gate.owner({"op":"pause"})
                 self.value=dict(mode="limited" if partial else "observing",pid=root.pid,label=label,tick=tick,
                                 files=sorted(paths)[:80],peers=sorted(peers)[:80],alert=flagged,
-                                truncated=len(paths)>80 or len(peers)>80,auto=auto)
+                                reviewed=sorted(approved),truncated=len(paths)>80 or len(peers)>80,auto=auto)
             prev=new|peers
             done.wait(.08 if sys.platform.startswith("linux") else .32)
         with self.gate.cv:
@@ -409,6 +425,87 @@ class Observer:
                 self.gate.event("visibility","ended","GAP","Process ended or became unavailable","OS sample")
                 if auto:
                     self.gate.owner({"op":"pause"})
+
+
+class FolderAlarm:
+    """An explicit, nonrecursive Linux directory alarm. No file contents or process attribution."""
+    def __init__(self,gate):
+        self.gate=gate
+        self.closed=threading.Event()
+        self.value={"mode":"idle" if sys.platform.startswith("linux") else "unavailable"}
+
+    def stop(self):
+        with self.gate.cv:
+            self.closed.set()
+            self.value={"mode":"idle" if sys.platform.startswith("linux") else "unavailable"}
+
+    def watch(self,folder):
+        if not sys.platform.startswith("linux") or not valid(folder,1024) or not os.path.isabs(folder):
+            return outcome("DENY","Select your own local directory on Linux.")
+        import ctypes,stat
+        fd=-1
+        # Pin a single local directory, reject a symlink as the final component.
+        try:
+            path=os.path.normpath(folder)
+            if path=="/" or path!=os.path.realpath(path):
+                raise ValueError()
+            d=os.open(path,os.O_DIRECTORY|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_RDONLY)
+            try:
+                info=os.fstat(d)
+                if not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.getuid():
+                    raise ValueError()
+                libc=ctypes.CDLL(None,use_errno=True)
+                fd=libc.inotify_init1(os.O_CLOEXEC|os.O_NONBLOCK)
+                if fd<0 or libc.inotify_add_watch(fd,os.fsencode(f"/proc/self/fd/{d}"),0x20|0x400|0x800|0x01000000)<0:
+                    raise OSError()
+            finally:
+                os.close(d)
+            with self.gate.cv:
+                if self.gate.revoked or self.value.get("alert"):
+                    raise ValueError()
+                self.stop()
+                done=self.closed=threading.Event()
+                self.value={"mode":"watching","label":safe_leaf(path),"count":0}
+                threading.Thread(target=self.loop,args=(fd,done),daemon=True).start()
+            return outcome("OK","Folder alarm armed")
+        except (AttributeError,ValueError,OSError):
+            if fd>=0:os.close(fd)
+            return outcome("DENY","Folder unavailable. Use a local directory you own without links. Detach a previous alert first.")
+
+    def alert(self,done,leaf=None):
+        with self.gate.cv:
+            if done.is_set() or self.gate.revoked:return
+            if leaf is None:
+                self.value.update(mode="lost",alert=True)
+                self.gate.event("visibility","folder","GAP","Folder watch lost or overflowed","Folder alarm")
+            else:
+                self.value.update(alert=True,count=self.value["count"]+1)
+                self.gate.event("opened",safe_leaf(leaf),"ALERT","File opened · actor unknown","Folder alarm")
+            if not self.gate.locked:
+                self.gate.owner({"op":"pause"})
+
+    def loop(self,fd,done):
+        import select,struct
+        try:
+            while not done.is_set() and not self.gate.revoked:
+                if not select.select([fd],[],[],.2)[0]:continue
+                raw=os.read(fd,65536)
+                if not raw:break
+                i=0
+                while i<len(raw) and not done.is_set():
+                    _,mask,_,length=struct.unpack_from("=iIII",raw,i)
+                    i+=16
+                    name=raw[i:i+length].split(b"\0",1)[0].decode("utf8","replace")
+                    i+=length
+                    if mask&(0x400|0x800|0x2000|0x4000|0x8000):return
+                    if mask&0x20 and not mask&0x40000000 and name:
+                        self.alert(done,name)
+        except (OSError,ValueError,struct.error):
+            pass
+        finally:
+            os.close(fd)
+            self.alert(done)
+
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -452,18 +549,32 @@ class Handler(BaseHTTPRequestHandler):
                 if result['stopped']:
                     s.sensor.stop()
                 result["observation"]=s.sensor.value
+                result["folderWatch"]=s.alarm.value
             elif self.path=="/owner":
-                if obj.get("op")=="observe":
+                if obj.get("op")=="watchFolder":
+                    result=s.alarm.watch(obj.get("folder"))
+                elif obj.get("op")=="stopFolder":
+                    s.alarm.stop()
+                    result=outcome("OK","Folder detached")
+                elif obj.get("op")=="confirmFile":
+                    result=s.sensor.confirm(obj.get("pid"),obj.get("path"))
+                elif obj.get("op")=="observe":
                     result=s.sensor.watch(obj.get("pid"),obj.get("folder"),obj.get("auto"))
                 elif obj.get("op")=="detach":
                     s.sensor.stop()
                     result=outcome("OK","Detached")
-                elif obj.get("op")=="arm" and s.sensor.value.get("auto") and (s.sensor.value.get("alert") or s.sensor.value.get("mode")=="limited"):
-                    result=outcome("DENY","Auto-pause active. Resolve the alert or detach first.")
+                elif obj.get("op")=="arm":
+                    with s.gate.cv:
+                        v=s.sensor.value
+                        if s.alarm.value.get("alert") or (v.get("auto") and (v.get("alert") or v.get("mode")=="limited")):
+                            result=outcome("DENY","Auto-pause active. Resolve the alert or detach first.")
+                        else:
+                            result=s.gate.owner(obj)
                 else:
                     result=s.gate.owner(obj)
                     if s.gate.revoked:
                         s.sensor.stop()
+                        s.alarm.stop()
             elif self.path=="/setup":
                 result=s.config
             elif self.path=="/hook":
@@ -484,6 +595,8 @@ class Handler(BaseHTTPRequestHandler):
                 with s.gate.cv:
                     if not s.gate.revoked:
                         s.gate.close("Client disconnected")
+                        s.sensor.stop()
+                        s.alarm.stop()
                 result={}
             else:
                 return self.reply(404,b"{}")
@@ -498,6 +611,7 @@ class Console(ThreadingHTTPServer):
         super().__init__(("127.0.0.1",0),Handler)
         self.gate=Gate(wait=wait)
         self.sensor=Observer(self.gate)
+        self.alarm=FolderAlarm(self.gate)
         self.owner,self.client=secrets.token_urlsafe(32),secrets.token_urlsafe(32)
         self.host="127.0.0.1:"+str(self.server_port)
         self.ui=Path(__file__).with_name("console.html").read_bytes()

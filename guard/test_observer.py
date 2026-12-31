@@ -33,8 +33,18 @@ input()
                     time.sleep(.01)
                 raise AssertionError("OS visibility requirement failed: "+str(ob.value.get("mode")))
             until(lambda: ob.value.get("tick",0)>0)
-            assert not ob.value["alert"] and not gate.locked, ("unexpected baseline",ob.value["mode"],[(Path(path).name,ok,Path(path).resolve()==a.resolve()) for pid,path,ok in ob.value["files"]],len(ob.value["peers"]))
             assert any(Path(path)==a and ok for pid,path,ok in ob.value["files"])
+            assert ob.confirm(proc.pid,str(b))["status"]=="DENY"
+            if ob.value["alert"]:
+                assert gate.locked
+                for pid,path,ok in ob.value["files"]:
+                    if ok:continue
+                    # This runner sometimes holds a Windows language resource open.
+                    assert sys.platform=="win32" and Path(path).name.lower()=="kernelbase.dll.mui"
+                    assert ob.confirm(pid,path)["status"]=="OK"
+                until(lambda: not ob.value["alert"])
+                gate.owner({"op":"arm"})
+            assert not ob.value["alert"] and not gate.locked
             start=time.monotonic()
             proc.stdin.write("next\n");proc.stdin.flush()
             conn,_=server.accept()
@@ -44,7 +54,7 @@ input()
                 elapsed=round((time.monotonic()-start)*1000)
                 assert gate.locked and ob.value["alert"]
                 assert "Fictional data" not in str(gate.state())+str(ob.value)
-                assert any(e["source"]=="OS sample" and e["action"]=="file" for e in gate.events)
+                assert any(e["source"]=="OS sample" and e["action"]=="file" and e["target"]==b.name for e in gate.events)
                 proc.stdin.write("done\n");proc.stdin.flush();proc.wait(timeout=4)
                 assert conn.recv(1)==b""
             until(lambda: ob.value.get("mode")=="ended")

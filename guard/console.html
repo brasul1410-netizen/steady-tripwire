@@ -34,7 +34,13 @@ pre,code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#e
 <label><input id="auto" type="checkbox" checked> Pause Guard on an outside file, remote endpoint or visibility gap</label>
 <div class="row"><button id="observe">Start observation</button><button id="detach">Detach</button></div>
 <p class="muted">Polling can miss short actions. Paths are compared as names, not resolved identities. Any peer, including loopback, can alert. Correlation cannot prove a transfer. Pausing Guard never kills or isolates the selected process.</p>
-<pre id="obs"></pre></details><div id="bell" role="alert" hidden></div>
+<pre id="obs"></pre>
+<p>While paused you can acknowledge one visible path for a single process. It must be expected. Acknowledgement ends when the path disappears from a sample. A replacement between samples may be missed.</p><div id="ack"></div></details>
+<details id="folderPanel" hidden><summary>Folder alarm · Linux</summary>
+<p>Choose one private local folder you own. If any program opens a file directly inside it, Guard pauses and clears pending approvals. The opening has already happened. No subfolders, file contents or identity of the opener. You may trigger this yourself.</p>
+<label for="privateDir">Full path to your restricted folder</label><input style="width:100%" id="privateDir" autocomplete="off">
+<div class="row"><button id="watchDir">Arm folder alarm</button><button id="stopDir">Detach alarm</button></div>
+<pre id="alarmState"></pre></details><div id="bell" role="alert" hidden></div>
 <div class="grid"><div>
 <section><div class="tag">01 / Permission boundary</div><h2>Choose the minimum text</h2>
 <p>Choose one UTF-8 text file up to 128 KiB, then delete everything the agent should never see. Only the edited excerpt goes to the local Guard. No folders are shared.</p>
@@ -71,8 +77,21 @@ function show(s){
  state=s
  const v=s.observation
  $('observe').disabled=v.mode==='not installed'||s.stopped
- $('obs').textContent=v.mode==='not installed'?'Optional dependency missing. See START_HERE.md for psutil.':v.mode+' · '+(v.label||'')+(v.pid?' · PID '+v.pid:'')+(v.tick?' · sample '+v.tick:'')+(v.truncated?' · truncated':'')+'\n'+(v.files||[]).map(([id,path,ok])=>(ok?'in scope':'outside')+' · '+id+' · '+path).join('\n')+'\n'+(v.peers||[]).map(([id,ip,port,status])=>'network · '+id+' · '+ip+':'+port+' · '+status).join('\n')
- const alert=s.events.find(e=>e.source==='OS sample')
+ $('obs').textContent=v.mode==='not installed'?'Optional dependency missing. See START_HERE.md for psutil.':v.mode+' · '+(v.label||'')+(v.pid?' · PID '+v.pid:'')+(v.tick?' · sample '+v.tick:'')+(v.truncated?' · truncated':'')+'\n'+(v.files||[]).map(([id,path,ok])=>(ok?'in scope':(v.reviewed||[]).some(([p,t])=>p===id&&path===t)?'acknowledged':'outside')+' · '+id+' · '+path).join('\n')+'\n'+(v.peers||[]).map(([id,ip,port,status])=>'network · '+id+' · '+ip+':'+port+' · '+status).join('\n')
+ const f=s.folderWatch
+ $('folderPanel').hidden=f.mode==='unavailable'
+ $('alarmState').textContent=f.mode+' · '+(f.label||'')+' · '+(f.count||0)+' opens'+(f.alert?' · Check activity and detach before resuming.':'')
+ const rows=(v.files||[]).filter(([pid,path,inside])=>!inside&&!(v.reviewed||[]).some(([id,p])=>id===pid&&p===path))
+ const fingerprint=JSON.stringify([rows,s.locked,s.stopped])
+ if(fingerprint!==$('ack').dataset.current){
+  $('ack').dataset.current=fingerprint;$('ack').replaceChildren()
+  if(s.locked&&!s.stopped)for(const [pid,path] of rows){
+   const b=add($('ack'),'button','Acknowledge path · PID '+pid+' · '+path)
+   b.style.cssText="overflow-wrap:anywhere;max-width:100%;text-align:left;margin:4px 0"
+   b.onclick=()=>{if(confirm('Recognize this exact open file? Only this PID and path are acknowledged.\n'+path))act({op:'confirmFile',pid,path})}
+  }
+ }
+ const alert=s.events.find(e=>e.source==='OS sample'||e.source==='Folder alarm')
  $('bell').hidden=!alert
  if(alert){$('bell').textContent='Latest signal · '+alert.at+' · '+alert.reason+' · '+alert.target+' · See Activity';$('bell').className='no';$('bell').style.padding='12px'}
  $('mode').textContent=s.stopped?'Stopped':s.locked?'Paused':'Review on'
@@ -149,6 +168,8 @@ $('pick').onchange=async e=>{
  }catch{warn('Use a UTF-8 text file up to 128 KiB.')}
 }
 $('pin').onclick=()=>act({op:'pin',slot:$('slot').value,name:fname,text:$('body').value})
+$('watchDir').onclick=()=>act({op:'watchFolder',folder:$('privateDir').value})
+$('stopDir').onclick=()=>act({op:'stopFolder'})
 $('observe').onclick=()=>act({op:'observe',pid:Number($('pid').value),folder:$('folder').value,auto:$('auto').checked})
 $('detach').onclick=()=>act({op:'detach'})
 $('arm').onclick=()=>act({op:state?.locked?'arm':'pause'})

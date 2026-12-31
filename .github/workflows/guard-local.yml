@@ -29,3 +29,6 @@ jobs:
         working-directory: guard
       - run: python test_window.py
         working-directory: guard
+      - run: python test_alarm.py
+        if: runner.os == 'Linux'
+        working-directory: guard
