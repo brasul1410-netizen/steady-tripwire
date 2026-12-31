@@ -10,12 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - run: npm install --prefix /tmp/guard-test --ignore-scripts --no-audit --no-fund playwright@1.57.0
-      - run: /tmp/guard-test/node_modules/.bin/playwright install chromium --no-shell
-      - run: ln -s /tmp/guard-test/node_modules node_modules && node tests/profile.mjs
+      - run: curl -fsSL --retry 2 https://storage.googleapis.com/chrome-for-testing-public/143.0.7499.40/linux64/chrome-linux64.zip -o /tmp/cft.zip && unzip -q /tmp/cft.zip -d /tmp
+      - run: ln -s /tmp/guard-test/node_modules node_modules && PROFILE_CHROME=/tmp/chrome-linux64/chrome node tests/profile.mjs
