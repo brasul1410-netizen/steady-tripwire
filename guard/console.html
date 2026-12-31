@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tripwire · Private console</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff5f3;color:#102d33;font:15px/1.55 system-ui,sans-serif}main{width:min(1160px,95%);margin:auto;padding:18px 0 60px}
+header,.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header{position:sticky;top:0;background:#eff5f3f5;z-index:2;padding:15px 0;border-bottom:1px solid #d3e2df}
+h1,h2,p{margin:0 0 10px}h1{font-size:26px;letter-spacing:-1.3px;margin:0}h2{font-size:21px;letter-spacing:-.6px}h1 span{color:#008e77}
+button,select,input,textarea{font:inherit;border-radius:10px;border:1px solid #bad1cf;background:#fff;color:inherit;max-width:100%;padding:10px}button{font-weight:640;cursor:pointer}button:hover{background:#e8f5ef}
+.go{background:#056355;color:#fff;border-color:#056355}.go:hover{background:#004d43}.no{color:#ab3221;background:#fff6f3;border-color:#eeaa9a}button:disabled{opacity:.5;cursor:default}textarea{display:block;width:100%;resize:vertical;margin:8px 0}select{width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;margin:12px 0}
+section,details{padding:clamp(15px,2vw,26px);min-width:0;border-radius:18px;border:1px solid #d0e2df;background:white;margin-bottom:14px}
+label{display:block;font-weight:600;margin:12px 0 5px}.tag{font:700 12px/1.6 ui-monospace,monospace;color:#046957;text-transform:uppercase;letter-spacing:1.2px}
+small,.muted{font-size:14px;color:#496970}summary{font-weight:650;cursor:pointer}details p{margin-top:12px}
+pre,code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#eff6f5;padding:12px;border-radius:10px;max-height:235px;overflow:auto;font-size:14px;unicode-bidi:plaintext}
+#decision{background:#fff6dc;border:2px solid #e7a92b;scroll-margin-top:140px}#notice{position:sticky;top:87px;background:#ffe9da;color:#762a12;z-index:3}#notice:not(:empty){padding:9px 16px}
+#log{max-height:570px;overflow:auto}article{border-top:1px solid #d8e6e6;padding:12px 0;overflow-wrap:anywhere}article b{color:#005f55}article.deny b{color:#ab3221}
+#summary{margin:12px 0;padding:16px;background:#dcf3ed;border-radius:14px}
+#summary.warn{background:#ffefce}#files>div{border:1px solid #d5e2e1;border-radius:10px;margin:8px 0;padding:10px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #148ee4;outline-offset:2px}button{min-height:44px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr);gap:0}header{position:static}#notice{top:0}header .row{gap:6px}button{font-size:14px}.grid>div{min-width:0}}
+</style></head>
+<body><main><header><h1>◉ Tripwire <span>Guard</span></h1><div class="row"><b id="mode">Connecting…</b><button id="arm" class="go">Start approvals</button><button id="stop" class="no">Stop session</button></div></header>
+<div id="notice" role="alert"></div><div id="summary" role="status">Local session only. Keep the private URL to yourself.</div>
+<section id="decision" hidden><div class="tag" id="expiry"></div><h2 id="prompt">Review this request</h2><p id="warning"></p><pre id="excerpt"></pre><div class="row"><button id="reject" class="no">Deny</button><button id="approve" class="go">Release once</button></div></section>
+<details><summary>Connect one MCP client · session settings / Инструкция</summary>
+<p>Start paused. Use an isolated workspace and a trusted client. Copy the temporary MCP configuration into a dedicated client session. For Claude Code use the second file too, with the strict hook. Save the two files as <b>mcp.json</b> and <b>guard.json</b> outside any repository. Never overwrite existing settings. Restarting Guard requires new configuration.</p>
+<pre id="mcp"></pre><pre id="settings"></pre><code id="example">claude --strict-mcp-config --mcp-config mcp.json --settings guard.json</code>
+<p>Положи два файла в отдельную пустую папку и запускай только в ней. Проверь блокировку на вымышленном документе. Эта сессия не контролирует другие программы, сетевой доступ модели и действия вне подключённых инструментов. Смотри руководство в архиве.</p>
+<p>The hook requests denial of other intercepted tools, including direct file access. It cannot isolate the host or force it to honor hooks. Check it on a harmless synthetic file before use. One stdio connection per launch. No auto-approval.</p></details>
+<details id="observer"><summary>Observe my process · optional OS signals</summary>
+<p>Choose a running process you own by PID, from Task Manager or Activity Monitor. Enter its expected folder. This reads file names and network endpoints for that process and up to 31 descendants. It never opens the files. Check you have permission to observe them.</p>
+<label for="pid">Process ID</label><input id="pid" type="number" min="1">
+<label for="folder">Expected folder · absolute path</label><input id="folder" style="width:100%" autocomplete="off">
+<label><input id="auto" type="checkbox" checked> Pause Guard on an outside file, remote endpoint or visibility gap</label>
+<div class="row"><button id="observe">Start observation</button><button id="detach">Detach</button></div>
+<p class="muted">Polling can miss short actions. Paths are compared as names, not resolved identities. Any peer, including loopback, can alert. Correlation cannot prove a transfer. Pausing Guard never kills or isolates the selected process.</p>
+<pre id="obs"></pre></details><div id="bell" role="alert" hidden></div>
+<div class="grid"><div>
+<section><div class="tag">01 / Permission boundary</div><h2>Choose the minimum text</h2>
+<p>Choose one UTF-8 text file up to 128 KiB, then delete everything the agent should never see. Only the edited excerpt goes to the local Guard. No folders are shared.</p>
+<input type="file" id="pick" accept=".txt,.md,.csv,.json"><label for="body">Text the client could receive</label><textarea id="body" rows="5" placeholder="Or paste a short excerpt here. Start with fictional text." autocomplete="off" spellcheck="false"></textarea>
+<div class="row"><small id="size">0 / 4096 bytes</small><button id="fill">Use sample</button></div>
+<label for="slot">Alias visible to the agent</label><select id="slot"><option>brief</option><option>notes</option><option>reference</option></select>
+<p class="muted">A pattern check catches some common sensitive values. Review every line. A released excerpt could be sent to an external model and cannot be recalled.</p>
+<button class="go" id="pin">Pin excerpt locally</button><div id="files"></div></section>
+<section><div class="tag">02 / Plan preview</div><h2>What if access is combined?</h2>
+<p>Evaluate a proposed sequence without running it. Reads are assumed approved for the forecast. An actual request is always checked again.</p>
+<select id="plan" aria-label="Proposed plan"><option value="send">Read → send to someone</option><option value="upload">Read → upload</option><option value="draft">Read → private draft</option><option value="payment">Read → payment</option></select><p></p>
+<div class="row"><button id="preview">Preview plan</button><button id="test">Test a read locally</button></div><pre id="prediction" hidden></pre>
+<small>Local tests consume the same quota, with no text returned to an agent. Test requests are labelled.</small></section>
+</div><div>
+<section><div class="tag">03 / Local receipts</div><h2>Activity</h2>
+<p class="muted">Last 150 events. Only connected tools are visible. Denial by the optional hook records a refusal request, without confirming how the host reacted.</p>
+<div id="log"></div>
+<button id="export">Save redacted receipts</button> <small>No document names or text in the export.</small></section>
+<section><div class="tag">04 / Quarantine</div><h2>Untrusted draft</h2><p>Text only. Never automatically sent or opened. Do not follow instructions embedded in a draft.</p><pre id="draft">No draft</pre><button id="discard">Discard</button></section>
+</div></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), ticket=location.hash.slice(1)
+history.replaceState(null,'',location.pathname)
+let state, last='', lastFiles='', waiting='', fname='Pasted text', inFlight=false, halted=false
+function warn(t){$('notice').textContent=t}
+async function post(path,body={}){
+ const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ticket},body:JSON.stringify(body),cache:'no-store',redirect:'error'})
+ if(!r.ok) throw new Error('Command unavailable. Reopen your original private link or restart Guard.')
+ return r.json()
+}
+function add(el,tag,t){let n=document.createElement(tag);n.textContent=t;el.append(n);return n}
+function show(s){
+ state=s
+ const v=s.observation
+ $('observe').disabled=v.mode==='not installed'||s.stopped
+ $('obs').textContent=v.mode==='not installed'?'Optional dependency missing. See START_HERE.md for psutil.':v.mode+' · '+(v.label||'')+(v.pid?' · PID '+v.pid:'')+(v.tick?' · sample '+v.tick:'')+(v.truncated?' · truncated':'')+'\n'+(v.files||[]).map(([id,path,ok])=>(ok?'in scope':'outside')+' · '+id+' · '+path).join('\n')+'\n'+(v.peers||[]).map(([id,ip,port,status])=>'network · '+id+' · '+ip+':'+port+' · '+status).join('\n')
+ const alert=s.events.find(e=>e.source==='OS sample')
+ $('bell').hidden=!alert
+ if(alert){$('bell').textContent='Latest signal · '+alert.at+' · '+alert.reason+' · '+alert.target+' · See Activity';$('bell').className='no';$('bell').style.padding='12px'}
+ $('mode').textContent=s.stopped?'Stopped':s.locked?'Paused':'Review on'
+ $('arm').textContent=s.locked?'Start approvals':'Pause'
+ $('summary').textContent=(s.connected?'One MCP transport connected':'No MCP transport connected')+' · '+s.released.length+'/2 excerpts consumed · '+s.used+'/6144 bytes · '+s.seconds+'s left'+(s.released.length?' · Released data may persist outside Guard.':'')
+ $('summary').className=s.released.length?'warn':''
+ if(s.stopped){
+  halted=true
+  $('summary').textContent='Session stopped. Issued excerpts cannot be recalled. Relaunch Guard to resume.'
+  for(let b of document.querySelectorAll('button:not(#export),input,textarea,select'))b.disabled=true
+  $('body').value='';$('pick').value='';$('mcp').textContent=$('settings').textContent=''
+ }
+ const p=s.pending, id=p?p.id:''
+ $('decision').hidden=!p
+ if(p){
+  $('expiry').textContent=p.source+' · '+p.remaining+'s remaining'
+  $('prompt').textContent='Read '+p.slot+' · '+s.slots[p.slot].name
+  $('warning').textContent=p.source==='MCP'?'This exact text will leave Guard for the connected client. The client may forward it to a remote model.':'Local test. This consumes the slot without forwarding its contents.'
+  $('excerpt').textContent=s.slots[p.slot].text
+ } else $('excerpt').textContent=''
+ if(waiting!==id){
+  waiting=id;document.title=p?'Approval needed · Tripwire':'Tripwire · Private console'
+  if(p){$('decision').scrollIntoView({block:'center'});$('reject').focus({preventScroll:true})}
+ }
+ const key=JSON.stringify(s.slots)
+ if(key!==lastFiles){
+  lastFiles=key;$('files').replaceChildren()
+  for(let [slot,info] of Object.entries(s.slots)){
+   let div=add($('files'),'div','')
+   add(div,'b',slot+' · '+info.name+' ')
+   let btn=add(div,'button','Withdraw')
+   btn.onclick=()=>act({op:'unpin',slot})
+  }
+ }
+ $('draft').textContent=s.draft||'No draft'
+ $('discard').disabled=!s.draft
+ if(last!==s.events[0]?.seq){
+  last=s.events[0]?.seq;$('log').replaceChildren()
+  if(!s.events.length)add($('log'),'p','Waiting for a local action.')
+  for(let e of s.events){
+   let a=add($('log'),'article','')
+   if(e.status==='DENY')a.className='deny'
+   add(a,'small',e.at+' · '+e.source+' · #'+e.seq)
+   add(a,'div','');add(a,'b',e.status+' · '+e.action+' / '+e.target)
+   add(a,'div',e.reason)
+  }
+ }
+}
+async function refresh(){
+ if(halted||inFlight)return
+ inFlight=true
+ try{show(await post('state'))}catch(e){$('decision').hidden=true;warn('Console disconnected. No new approvals. Restart Guard.')}finally{inFlight=false}
+}
+async function act(payload){
+ try{warn('');let r=await post('owner',payload);if(r.status!=='OK'){warn(r.reason);return}
+  if(payload.op==='pin'||payload.op==='stop')clearInput()
+  $('prediction').hidden=true
+  await refresh()
+ }catch(e){warn(e.message)}
+}
+function measure(){$('size').textContent=new TextEncoder().encode($('body').value).length+' / 4096 bytes'}
+let revision=0
+function clearInput(){revision++;$('body').value='';$('pick').value='';fname='Pasted text';measure()}
+$('body').oninput=()=>{revision++;measure()}
+$('fill').onclick=()=>{clearInput();fname='Sample.txt';$('body').value='The research team meets on Thursday at 10:00.';measure()}
+$('pick').onchange=async e=>{
+ const file=e.target.files[0];clearInput();warn('');const n=revision
+ if(!file)return
+ try{if(file.size>131072)throw Error()
+ let text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+ if(n!==revision)return
+ if(text.includes('\0'))throw Error()
+ fname=file.name;$('body').value=text;measure()
+ }catch{warn('Use a UTF-8 text file up to 128 KiB.')}
+}
+$('pin').onclick=()=>act({op:'pin',slot:$('slot').value,name:fname,text:$('body').value})
+$('observe').onclick=()=>act({op:'observe',pid:Number($('pid').value),folder:$('folder').value,auto:$('auto').checked})
+$('detach').onclick=()=>act({op:'detach'})
+$('arm').onclick=()=>act({op:state?.locked?'arm':'pause'})
+$('stop').onclick=()=>act({op:'stop'})
+$('discard').onclick=()=>act({op:'discard'})
+for(let op of ['approve','reject'])$(op).onclick=()=>{if(waiting){let id=waiting;$('decision').hidden=true;act({op,id})}}
+$('test').onclick=async()=>{try{warn('');const r=await post('demo',{name:'request_excerpt',args:{slot:$('slot').value}});if(r.status==='DENY')warn(r.reason)}catch(e){warn(e.message)}}
+$('preview').onclick=async()=>{try{let r=await post('demo',{name:'preflight',args:{steps:[{action:'read',slot:$('slot').value},{action:$('plan').value}]}})
+ $('prediction').textContent=r.steps.map(x=>x.action+' · '+x.status+' · '+x.reason).join('\n');$('prediction').hidden=false
+ }catch{warn('Unable to preview plan.')}}
+$('export').onclick=()=>{if(!state)return
+ const data=state.events.map(({target,...e})=>e)
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,events:data},null,2)],{type:'application/json'}))
+ a.download='tripwire-receipts.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+post('setup').then(r=>{if(halted)return;$('mcp').textContent=JSON.stringify(r.mcp,null,2);$('settings').textContent=r.settings?JSON.stringify(r.settings,null,2):'Unsafe Windows path. Move the folder to a simple local path.';$('example').hidden=!r.settings}).catch(e=>warn(e.message))
+refresh();setInterval(refresh,550)
+</script></body></html>
