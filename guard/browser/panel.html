@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tripwire · Browser policy</title>
+<style>*{box-sizing:border-box}body{font:14px/1.45 system-ui;color:#183944;background:#f4f9f8;width:365px;max-width:100%;padding:16px;margin:0}h1{letter-spacing:-1px;margin:0 0 8px;font-size:24px}h2{font-size:15px}button,textarea{font:inherit;padding:10px;background:white;border-radius:10px;border:1px solid #aac6ca;color:inherit;width:100%;margin:4px 0}button{font-weight:600;cursor:pointer}#lock{color:#fff;background:#006757}strong{color:#195b70}#error{color:#a12218}article{padding:9px 0;border-top:1px solid #abc;overflow-wrap:anywhere}#log{max-height:142px;overflow:auto}p{margin:8px 0}summary{cursor:pointer;font-weight:700}details{margin:9px 0}</style>
+<h1>Tripwire / Profile lock</h1><strong id="state">Checking policy…</strong>
+<p>Use a dedicated agent profile. Rules affect all its tabs. Start before connecting the agent. Close existing tabs and active connections first.</p>
+<button id="lock">Block web requests</button>
+<details><summary>Allow selected HTTPS hosts</summary>
+<p>GET and HEAD only. An allowed host can still receive data via the URL. Use trusted domains only. No subdomains unless listed.</p>
+<textarea id="hosts" aria-label="Allowed hosts" placeholder="example.org" rows="2"></textarea>
+<button id="read">Apply host list</button></details>
+<button id="off">Turn protection off</button>
+<p id="error" role="alert"></p><h2>Recent block matches · this session</h2>
+<div id="log"></div><button id="clear">Clear local history</button>
+<p>HTTP(S) and WebSocket requests covered by the browser rules only. Matches may include background requests or other tabs. A domain match does not identify an agent or prove data loss.</p>
+<script src="panel.js"></script></html>

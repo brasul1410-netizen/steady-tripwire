@@ -1,0 +1,21 @@
+name: Tripwire isolated browser check
+on:
+  push:
+    branches: [feat/tripwire-guard]
+    paths: ['guard/browser/**', 'tests/profile.mjs', '.github/workflows/guard-profile.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --prefix /tmp/guard-test --ignore-scripts --no-audit --no-fund playwright@1.57.0
+      - run: /tmp/guard-test/node_modules/.bin/playwright install chromium --no-shell
+      - run: ln -s /tmp/guard-test/node_modules node_modules && node tests/profile.mjs

@@ -1,0 +1,11 @@
+{
+ "manifest_version":3,
+ "name":"Tripwire Guard · Profile lock",
+ "description":"Local request boundary for a dedicated agent browser profile. No telemetry.",
+ "version":"1.0.0",
+ "minimum_chrome_version":"120",
+ "incognito":"not_allowed",
+ "permissions":["declarativeNetRequest","declarativeNetRequestFeedback","storage"],
+ "background":{"service_worker":"worker.js"},
+ "action":{"default_title":"Tripwire Guard · Network policy","default_popup":"panel.html"}
+}
