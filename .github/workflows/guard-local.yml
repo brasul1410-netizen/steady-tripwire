@@ -1,8 +1,8 @@
 name: Tripwire local checks
 on:
   push:
-    branches: [feat/tripwire-guard]
-    paths: ['guard/*.py', 'guard/console.html', '.github/workflows/guard-local.yml']
+    branches: [feat/tripwire-guard, main]
+    paths: ['guard/*.py', 'guard/console.html', 'tests/guard-short.py', '.github/workflows/guard-local.yml']
 permissions:
   contents: read
 jobs:
@@ -32,3 +32,4 @@ jobs:
       - run: python test_alarm.py
         if: runner.os == 'Linux'
         working-directory: guard
+      - run: python tests/guard-short.py
