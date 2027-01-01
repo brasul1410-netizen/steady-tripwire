@@ -18,7 +18,7 @@ s=socket.create_connection(("127.0.0.1",int(sys.argv[3])))
 input()
 """
         proc=sp.Popen([sys.executable,"-I","-c",worker,str(a),str(b),str(server.getsockname()[1])],
-                       stdin=sp.PIPE,stdout=sp.PIPE,text=True)
+                       stdin=sp.PIPE,stdout=sp.PIPE,stderr=sp.PIPE,text=True)
         gate=Gate()
         ob=Observer(gate)
         try:
