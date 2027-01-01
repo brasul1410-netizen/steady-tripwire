@@ -28,6 +28,12 @@ export default function Setup(){
  <p>Optional. Create an empty Chrome profile. Keep personal accounts signed out. Open the Extensions page, turn on Developer mode, choose Load unpacked and select the extracted <b>browser</b> folder. Pin the extension. It starts off. Close existing connections before testing.</p>
  <p>Select <b>Block web requests</b> before starting an agent. Confirm the lock and try to open a harmless page. The lock affects every tab in that profile and persists after restart. The optional exception list permits GET and HEAD to specific HTTPS hosts. Even a GET can carry data in a URL.</p>
  <p>The extension cannot cover other apps, other profiles, established channels, WebRTC or all browser traffic. Use <b>Turn protection off</b> or remove it when finished. The agent must not control the browser’s security settings.</p></section>
+ <section className="paper"><h2>05　Protect a public endpoint</h2>
+ <p>For operators of a dedicated read-only Python web service. Wrap your WSGI application with the included PublicBoundary module. List public routes explicitly and give protected routes recognizable, non-sensitive labels. Only reviewed public reads should reach the app. Serve only the wrapped application. See START_HERE.md for setup, request limits and proxy considerations.</p>
+ <p>The web demo has its own API policy. It checks routes, methods and selected headers. Installing the local app alone cannot shield a separate server. Neither policy detects every attack or identifies the caller as an AI system.</p></section>
+ <section className="paper"><h2>06　Run a local worker offline</h2>
+ <p>For a reviewed Linux container image with a text-only task and a trusted local Docker Engine, use offline.py with its full local image ID and a fictional excerpt on standard input. The worker has a read-only root and temporary storage, no shared host files and no external network. No remote model can run in this mode.</p>
+ <p>The separate console can report rejected incoming requests and a requested WebFetch hostname when the hook runs. It cannot identify every file an isolated process attempted to open or prove where its output went.</p></section>
  <section className="paper"><h2>Check the download</h2><p>SHA-256 for Tripwire-Guard.zip</p><code>{report.sha256}</code><p>Compare locally using Get-FileHash on Windows or shasum -a 256 on macOS. Read the <a href="/results">test report</a> before relying on a feature.</p></section>
  </div>
 }

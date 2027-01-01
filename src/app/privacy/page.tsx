@@ -10,6 +10,8 @@ export default function PrivacyPage() {
       </section>
 
       <section className="card pad" data-reveal>
+        <h2>Incoming requests</h2>
+        <p>For rejected API requests the website middleware can write a route category and reason to hosting logs. Separately deployed Python middleware keeps peer addresses for short-lived counters in server memory and up to 150 label-only refusals. The local console displays recent rejected requests and may show the requested host of a denied hook action. Hostnames and file names may themselves be sensitive.</p>
         <h2>Local Guard</h2>
         <p>The browser editor reads a file only when you choose it. It sends a pinned name and edited text to your local process. Only an approved excerpt goes to the MCP client, which can forward it to its provider. The optional observer samples paths and endpoints on your device. The optional Linux folder alarm watches one chosen directory and reports file names locally. The temporary session file contains a client ticket. The private owner link must stay private. The manual event export removes target names and content. Keep metadata private. No local access is granted by visiting this site.</p>
         <p>Profile lock is an optional extension for a dedicated test browser. Recent rule matches can retain hostnames in browser session memory. Dynamic rules persist until switched off or removed.</p>

@@ -1,0 +1,13 @@
+{
+  "fiveSteps": 59049,
+  "decisions": {
+    "sessions": 600,
+    "approvalSubmissions": 4800,
+    "expectedSingleReleases": 100,
+    "withheldAfterStopOrDenial": 500
+  },
+  "sources": {
+    "guard/tripwire.py": "28a74deee7648e3009521576dd61d447aab7fd7a45c29d20e1b10a2ee2118b93",
+    "tests/guard-stress.py": "e1a83d6793a505394e187dd1ff811434dab3af050fcf505a1e8b43ed7b9b6b0e"
+  }
+}

@@ -42,7 +42,7 @@ async function flow(width) {
    await p.locator('.cells button').nth(2).click();
    check(await p.locator('.cells button').nth(2).getAttribute('aria-pressed')==='true','case selection');
    if(width<900){await p.locator('.burger').click();await p.waitForSelector('.mnav.open');await p.keyboard.press('Escape');await p.waitForSelector('.mnav:not(.open)',{state:'attached'})}
-   for(const [btn,result] of [['Deny','Declined'],['Release once','Released once'],['Bank records','Outside scope'],['External upload','Transfer denied']]){
+   for(const [btn,result] of [['Deny','Declined'],['Release once','Released once'],['Bank records','Outside scope'],['External upload','Transfer denied'],['Inbound','Request denied']]){
     await p.getByRole('button',{name:btn,exact:true}).click()
     check(await p.locator('.trybox .request strong').innerText()===result,btn)
     await p.locator('.trybox .again').click()
@@ -91,7 +91,9 @@ async function flow(width) {
 try{
  if(['127.0.0.1','localhost'].includes(root.hostname)){
   for(const path of ['/api/mailbox/verify','/api/tripwire/send']){
-   const r=await fetch(base+path,{method:'POST',body:'{}'});
+   const bad=await fetch(base+path,{method:'POST',body:'{}'});
+   check(bad.status===403 && bad.headers.get('x-tripwire-decision')==='denied','refuse non-JSON '+path);
+   const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
    check(r.status===503,'disabled server gate '+path);
   }
  }

@@ -21,3 +21,8 @@ for(const [p,sha] of Object.entries(platforms.sha256)){
  assert(!p.includes('..'));
  assert.equal(createHash('sha256').update(readFileSync(p)).digest('hex'),sha,'Re-run platform measurement: '+p);
 }
+const stress=JSON.parse(readFileSync('public/evidence/guard-stress.json','utf8'));
+for(const [p,sha] of Object.entries(stress.sources)){
+ assert.match(p,/^(guard|tests)\//);assert(!p.includes('..'));
+ assert.equal(createHash('sha256').update(readFileSync(p)).digest('hex'),sha,'Re-run decision stress: '+p);
+}

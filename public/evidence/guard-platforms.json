@@ -1,18 +1,18 @@
 {
-  "revision": "2bb0fec61cdee10537aa2dbc0ad58554c38be470",
-  "workflow": "https://github.com/brasul1410-netizen/steady-tripwire/actions/runs/53080219389",
-  "started": "2027-01-01T03:08:53Z",
+  "revision": "137907d203162414fbcfaaa3a8cec1f7678e5908",
+  "workflow": "https://github.com/brasul1410-netizen/steady-tripwire/actions/runs/53081366039",
+  "started": "2027-01-01T03:19:36Z",
   "hosts": {
     "Windows": {
-      "job": "https://github.com/brasul1410-netizen/steady-tripwire/actions/runs/53080219389/job/164367951634",
+      "job": "https://github.com/brasul1410-netizen/steady-tripwire/actions/runs/53081366039/job/164371636858",
       "observerMs": [
-        47,
         62,
+        46,
         47
       ],
       "sample": {
         "process": {
-          "40": 6,
+          "40": 7,
           "120": 8,
           "350": 8,
           "1000": 8
@@ -24,24 +24,24 @@
           "opens": 100,
           "holdMs": 40,
           "samples": 276,
-          "byProcess": 82,
+          "byProcess": 78,
           "byFolder": null
         },
         "normal": {
           "opens": 100,
           "holdMs": 40,
-          "samples": 37,
-          "byProcess": 13,
+          "samples": 38,
+          "byProcess": 9,
           "byFolder": null
         }
       }
     },
     "Linux": {
-      "job": "https://github.com/brasul1410-netizen/steady-tripwire/actions/runs/53080219389/job/164367951954",
+      "job": "https://github.com/brasul1410-netizen/steady-tripwire/actions/runs/53081366039/job/164371637186",
       "observerMs": [
-        24,
-        24,
-        24
+        23,
+        23,
+        23
       ],
       "sample": {
         "process": {
@@ -61,15 +61,15 @@
         "focused": {
           "opens": 100,
           "holdMs": 40,
-          "samples": 577,
+          "samples": 600,
           "byProcess": 100,
           "byFolder": 100
         },
         "normal": {
           "opens": 100,
           "holdMs": 40,
-          "samples": 157,
-          "byProcess": 42,
+          "samples": 158,
+          "byProcess": 44,
           "byFolder": 100
         }
       }
@@ -78,11 +78,11 @@
   "sha256": {
     "tests/guard-short.py": "504739b1eed14a1ea1cdb1a51d51f921392cfc663f3a7247a00be98e59a36e75",
     "guard/test_window.py": "2a99f7d7ebac4c555182432717b19fb4f75234b40263b251ace6819c3ef182d3",
-    "guard/test_observer.py": "2d4cb724c75ded64376aa4d52a43bea9c656ad97c84ecfa52456bf1d8fa6354c",
-    "guard/tripwire.py": "53cc7c0a935bf755cee7c35779a6a37d33962fc76a43e30a678dc8422a505167",
+    "guard/test_observer.py": "a8d9d960733a2f290d3875466aaf98106e24a6a8356ecb6b3fefe44ca55afae4",
+    "guard/tripwire.py": "28a74deee7648e3009521576dd61d447aab7fd7a45c29d20e1b10a2ee2118b93",
     "guard/test_alarm.py": "a7d63d04321ba4c29abec6da9d89645778766249c1e137b7956829091a53143a",
-    "guard/test_guard.py": "b5205b2896a3ad0ac2b3d03a4d1e0625d368c28d82b3795a0e945ca30be0f48f",
+    "guard/test_guard.py": "f04171b344ecd718b8b4605f10086cef565186cd5d7377867c3adcd64ab0e36d",
     "guard/test_client.py": "7599fa260495f69d07b910b2892db7ca2b056f693b6d5824bd473ce9ed6e15bd",
-    ".github/workflows/guard-local.yml": "5d74b67ffc468d17af9e43405ef09922374e8739eaae00199be8731f16a5af2c"
+    ".github/workflows/guard-local.yml": "bce7036356474a48478ed00d7878f1ace0550f0b1e5a4987600c3766e6ec428e"
   }
 }

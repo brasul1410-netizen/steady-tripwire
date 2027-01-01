@@ -2,7 +2,7 @@
 
 [Setup guide](guard/START_HERE.md) · [Download the local preview](https://steady-tripwire.vercel.app/downloads/Tripwire-Guard.zip) · [Engineering results](https://steady-tripwire.vercel.app/results) · [Evidence and checksums](public/evidence/guard.json)
 
-Guard offers three independent controls. A local MCP broker shares only a pinned excerpt following an owner decision. An optional process observer can pause releases on unexpected open files or peers, with a separate Linux folder alarm. An optional Chrome extension restricts web requests in a disposable profile. Keep production data out of this research preview.
+Guard covers two layers. For incoming requests, a Python WSGI wrapper protects explicitly configured read-only services. The website has its own Next.js API route policy. For local tasks, a separate optional worker uses a trusted Docker image with no external network and no host file shares. A local MCP broker shares only a pinned excerpt following an owner decision. An optional process observer can pause releases on unexpected open files or peers, with a separate Linux folder alarm. An optional Chrome extension restricts web requests in a disposable profile. Keep production data out of this research preview.
 
 The broker cannot supervise other tools by itself. OS samples may miss short actions and produce false positives. A folder alarm cannot attribute activity. A network connection cannot establish that a file was sent. No bank or model access is needed for the checks.
 

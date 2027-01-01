@@ -89,3 +89,5 @@ body:has(.guardSite) footer{margin:0;background:#fff}
 
 .platforms{border-collapse:collapse;width:100%;margin:18px 0;font-variant-numeric:tabular-nums}.platforms th,.platforms td{padding:12px 6px;text-align:right;color:#164558;border-bottom:1px solid #d0e3e2}.platforms th{font-size:14px;color:#026357;background:#f0faf7}.platforms :is(th,td):first-child{text-align:left}
 @media(max-width:460px){.platforms td,.platforms th{padding:9px 3px;font-size:13px}}
+
+@media(max-width:550px){.guardSite .pickcase{display:grid;grid-template-columns:1fr 1fr}}
