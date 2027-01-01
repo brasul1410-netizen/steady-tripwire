@@ -1,0 +1,17 @@
+name: Tripwire offline isolation check
+on:
+  push:
+    branches: [feat/tripwire-guard, main]
+    paths: ['guard/offline.py', 'guard/test_offline.py', '.github/workflows/guard-offline.yml']
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 guard/test_offline.py
+
