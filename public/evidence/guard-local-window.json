@@ -1,0 +1,21 @@
+{
+  "platform": "Linux",
+  "origin": "local",
+  "timing": "requested hold, variable scheduling",
+  "coverage": {
+    "focused": {
+      "opens": 100,
+      "holdMs": 40,
+      "samples": 611,
+      "byProcess": 100,
+      "byFolder": 100
+    },
+    "normal": {
+      "opens": 100,
+      "holdMs": 40,
+      "samples": 160,
+      "byProcess": 47,
+      "byFolder": 100
+    }
+  }
+}

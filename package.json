@@ -22,7 +22,7 @@
     "check:suites": "node scripts/build-suites-v3.mjs --check",
     "verify:ssr": "node scripts/verify-ssr.mjs",
     "test": "node scripts/ledger.mjs && node scripts/field.mjs && node --test tests/*.test.mjs",
-    "prebuild": "node scripts/ledger.mjs && node scripts/field.mjs",
+    "prebuild": "node scripts/verify-guard.mjs && node scripts/ledger.mjs && node scripts/field.mjs",
     "test:ui": "node tests/ui.mjs"
   },
   "dependencies": {

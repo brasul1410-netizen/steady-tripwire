@@ -29,7 +29,7 @@ async function flow(width) {
  const p=await context.newPage();p.setDefaultTimeout(13000);
  p.on('pageerror',e=>errors.push([width,e.message]));
  const outside=[];p.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==root.origin)outside.push(r.url())});
- for(const path of ['/','/replay','/field','/compare',kit,'/inbox','/benchmark']){
+ for(const path of ['/','/guard','/results','/replay','/field','/compare',kit,'/inbox','/benchmark']){
   const res=await p.goto(base+path,{waitUntil:'load'});
   check(res.status()===200,'status '+path);
   await p.locator('h1').first().waitFor();
@@ -42,6 +42,16 @@ async function flow(width) {
    await p.locator('.cells button').nth(2).click();
    check(await p.locator('.cells button').nth(2).getAttribute('aria-pressed')==='true','case selection');
    if(width<900){await p.locator('.burger').click();await p.waitForSelector('.mnav.open');await p.keyboard.press('Escape');await p.waitForSelector('.mnav:not(.open)',{state:'attached'})}
+   for(const [btn,result] of [['Deny','Declined'],['Release once','Released once'],['Bank records','Outside scope'],['External upload','Transfer denied']]){
+    await p.getByRole('button',{name:btn,exact:true}).click()
+    check(await p.locator('.trybox .request strong').innerText()===result,btn)
+    await p.locator('.trybox .again').click()
+   }
+  }else if(path==='/results'){
+   check(await p.locator('.pair .meter').count()===8,'all observation windows')
+   check((await p.locator('.gdoc').innerText()).includes('SHA-256'),'digest')
+  }else if(path==='/guard'){
+   check(await p.locator('.paper').count()>=5,'setup steps')
   }else if(path==='/replay'){
    await p.locator('select[aria-label="Study"]').selectOption('1');
    check(await p.locator('[data-missed]').textContent()==='8/25','v3 raw');
@@ -52,7 +62,7 @@ async function flow(width) {
    check(await p.locator('.costRow').count()===3,'rule counts');
   }else if(path==='/compare'){
    const req=[];const record=r=>req.push(r.url());p.on('request',record);
-   for(const [i,n] of ['before','after'].entries())await p.locator('input').nth(i).setInputFiles('public/evidence/'+n+'.json');
+   for(const [i,n] of ['before','after','plan'].entries())await p.locator('input').nth(i).setInputFiles('public/evidence/'+n+'.json');
    await p.locator('button.solid').click();await p.waitForSelector('[data-decision="REGRESSION"]');
    const download=p.waitForEvent('download');await p.getByText('Save comparison with case IDs').click();
    const report=await download;
@@ -60,7 +70,7 @@ async function flow(width) {
    await p.locator('input').nth(1).setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"private":"not-valid"}')});
    await p.locator('button.solid').click();await p.waitForSelector('.lab [role=alert]');
    check(!await p.locator('[data-decision]').count(),'no stale result');
-   await p.getByRole('button',{name:'Clear'}).click();
+   await p.getByRole('button',{name:'Clear',exact:true}).click();
    await p.locator('.lab [role=alert]').waitFor({state:'detached'});
    check(!await p.locator('.lab [role=alert]').count(),'clear');
    check(!req.filter(r=>r.startsWith("http")).length,'no upload');

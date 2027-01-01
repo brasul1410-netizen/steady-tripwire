@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./lab.css";
+import "./guard.css";
 import Shell from "@/components/Shell";
 
 export const metadata: Metadata = {
-  title: "Steady Tripwire · AI monitor evidence and inbox permissions",
+  title: "Steady Tripwire · Guard · Local controls for AI agents",
   description:
-    "Replay historical AI monitor verdicts, compare release decisions and review inbox permissions offline. Open source (MIT), data CC BY 4.0.",
+    "Review requests for pinned excerpts, watch a local process and compare safety checks before release. Open source.",
   openGraph: {
-    title: "Steady Tripwire · AI monitor evidence and inbox permissions",
+    title: "Steady Tripwire · Guard · Local controls for AI agents",
     description:
-      "Replay historical monitor decisions. Review inbox permissions offline.",
+      "Review agent requests and watch for unexpected access. Download the local research preview.",
     type: "website",
   },
   icons: {

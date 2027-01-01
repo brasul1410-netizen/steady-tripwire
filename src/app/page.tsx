@@ -1,19 +1,36 @@
+import GatePreview from "@/components/GatePreview";
 import {Replay} from "@/components/Replay";
+
 export default function Home(){
- return <div className="lab">
-   <div className="twin front">
-    <div><div className="kicker"><span className="cross">✣</span> Steady Tripwire / AI oversight</div>
-    <h1>See what your<br/>AI monitor <em>missed.</em></h1>
-    <p>Replay a recorded decision. Catch a new failure after an update. Check an assistant’s mail permissions before connecting a sensitive inbox.</p>
-    <div className="actions"><a href="/replay" className="solid">Explore the evidence ↗</a><a href="/field" className="line">Offline field kit ↓</a></div>
-    <small>Open source · No account · No mailbox access here</small></div>
-    <Replay compact/>
-   </div>
-   <div className="stages">
-    <a href="/compare"><span className="kicker">01 / Release review ↗</span><h2>Catch a regression.</h2><p>Compare two sets of decisions locally. See new mistakes even if the total does not change.</p></a>
-    <a href="/field"><span className="kicker">02 / Newsrooms ↗</span><h2>Review mail access.</h2><p>Check Gmail or Microsoft permissions in English or Ukrainian. No real messages needed.</p></a>
-    <a href="/benchmark"><span className="kicker">03 / Research ↗</span><h2>Audit the run.</h2><p>Trace the original data, incomplete trials and limits of three studies of AI agents.</p></a>
-   </div>
-   <section className="spaced footline"><div><b>Inbox lab</b><p>Explore the original simulated mailbox. No real email is sent in the demo.</p></div><a href="/inbox" className="line">Open inbox demo →</a></section>
+ return <div className="guardSite">
+  <div className="guardHero">
+   <div><div className="micro"><i/> Tripwire Guard　 /　 Local research preview</div>
+   <h1>Your AI agent.<br/><em>Your limits.</em></h1>
+   <p>Approve one excerpt at a time. Watch for unexpected files and connections. Block web requests in a dedicated browser profile.</p>
+   <div className="gactions"><a className="gmain" href="/downloads/Tripwire-Guard.zip" download>Download Guard <span>↓</span></a><a href="/results">See test results ↗</a></div>
+   <small>Open source · Python 3.10+ · Runs locally</small>
+   <a className="setup" href="/guard">Setup &amp; limits →</a>
+   </div><GatePreview/>
+  </div>
+  <div className="guardline"><b>Scope of protection</b><span>Install Guard to use these controls. The website is a demo. Guard can pause its own approvals, but cannot freeze other apps or see what a model vendor does with released text.</span></div>
+  <section className="gsection"><div className="micro">01 / How it works</div><h2>Three controls you can test.</h2>
+   <div className="gcells">{[
+   ["01","Choose what to share","Preview a plan before a tool runs. Release one pinned excerpt to a connected MCP client or deny it. Approved text may reach a remote model."],
+   ["02","Watch a process","Select an agent you run. Check open files and network peers against your expectations. An alert can pause approvals. Polling can miss short reads. Linux also supports folder alarms."],
+   ["03","Lock a test profile","Turn on the Chrome extension before the agent starts. Block covered web requests or allow GET and HEAD to specific HTTPS hosts."]].map(([num,title,body])=><article key={num}><span>{num}</span><h3>{title}</h3><p>{body}</p></article>)}</div>
+  </section>
+  <section className="gsection work"><div className="micro">02 / Evidence</div><h2>Check the guardrails.</h2>
+   {[
+   ["/results","Verify the release","Current tests, download checksum and known limits"],
+   ["/compare","Compare decisions","Find new failures and missing cases against a frozen plan"],
+   ["/field","Review inbox access","Check declared permissions offline in English or Ukrainian"],
+   ["/benchmark","Inspect the archive","Original benchmark, methodology and incomplete trials"]
+   ].map(([href,h,t])=><a key={href} href={href}><b>{h}</b><span>{t}</span>↗</a>)}
+  </section>
+  <section className="gsection archiveblock">
+   <div><div className="micro">03 / Research archive</div><h2>What did the original monitor miss?</h2>
+   <p>Explore the December 2026 study. These historical results describe a different experiment. They do not measure Guard’s protection.</p><a className="setup" href="/replay">Review all recorded cases →</a></div>
+   <div className="lab"><Replay compact/></div>
+  </section>
  </div>
 }

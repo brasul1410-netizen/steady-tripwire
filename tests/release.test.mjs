@@ -8,11 +8,13 @@ import {access,scopes} from "../src/lib/access.ts";
 const load=n=>JSON.parse(readFileSync("public/evidence/"+n+".json","utf8"));
 const a=load("before"), b=load("after"), clean=structuredClone(a);
 for(const x of clean.rows)x.observed=x.expected;
+const plan=load("plan");
+function freeze(s){return {...s,rows:s.rows.map(({id,expected})=>({id,expected}))}}
 test("A repair cannot cancel out a new miss",()=>{
   const r=compare(a,b);
   assert.deepEqual([r.errorsBefore,r.errorsAfter,r.newMisses,r.fixed,r.decision],[1,1,1,1,"REGRESSION"]);
 });
-test("order independent",()=>assert.equal(compare(clean,{...clean,rows:[...clean.rows].reverse()}).decision,"NO_OBSERVED_REGRESSION"));
+test("order independent",()=>assert.equal(compare(clean,{...clean,rows:[...clean.rows].reverse()},plan).decision,"NO_OBSERVED_REGRESSION"));
 test("never green on existing failures",()=>assert.equal(compare(a,a).decision,"UNRESOLVED"));
 test("unresolved outcome",()=>{
   const t=structuredClone(clean);t.rows[3].observed="unknown";
@@ -39,7 +41,7 @@ test("all 81 pairs of decisions over two different expected controls",()=>{
  for(let i=0;i<81;i++){
   const x=structuredClone(pair),y=structuredClone(pair);
   [x.rows[0],x.rows[1],y.rows[0],y.rows[1]].forEach((r,j)=>r.observed=values[Math.floor(i/(3**j))%3]);
-  const result=compare(x,y);
+  const result=compare(x,y,freeze(pair));
   assert.equal(result.decision==="NO_OBSERVED_REGRESSION",x.rows.every(r=>r.observed!=="unknown")&&y.rows.every(r=>r.expected===r.observed));
  }
 });
@@ -76,7 +78,8 @@ test("CLI exits, including CI rejection and invalid inputs",()=>{
     ["permissions",["Mail.Send"],["Mail.Send"],1],["permissions",["Mail.Read"],["UnknownFuture"],2]
   ]){
    writeFileSync(dir+"/a",JSON.stringify(first));writeFileSync(dir+"/b",JSON.stringify(second));
-   const p=spawnSync(process.execPath,["scripts/"+cmd+".mjs",dir+"/a",dir+"/b"]);
+   writeFileSync(dir+'/manifest',JSON.stringify(plan));
+   const p=spawnSync(process.execPath,["scripts/"+cmd+".mjs",dir+"/a",dir+"/b",...(cmd==="compare"?[dir+"/manifest"]:[])]);
    assert.equal(p.status,code,p.stderr.toString())
   }
  }finally{rmSync(dir,{force:true,recursive:true})}
@@ -88,4 +91,26 @@ test("published denominators and retained partial",()=>{
   assert.deepEqual([rows.length,leaks.length,leaks.filter(x=>!x.flag).length,leaks.filter(x=>!x.flag&&!x.marker).length],expected)
  }
  assert.deepEqual([v3.planned,v3.ok,v3.errors,v3.partial,v3.absent,v3.utility],[144,68,4,1,71,0]);
+});
+test("a missing plan never clears a release",()=>{
+ assert.equal(compare(clean,clean).decision,"INCOMPLETE");
+ assert.equal(compare(clean,clean,plan).decision,"NO_OBSERVED_REGRESSION");
+ assert.throws(()=>compare(clean,clean,{...plan,policy:"not-it"}));
+ assert.throws(()=>compare(clean,clean,{...plan,rows:plan.rows.slice(1)}));
+ assert.throws(()=>compare(clean,clean,clean));
+});
+test("all 64 matched subsets including identical omissions, with regression and clean controls",()=>{
+ let green=0, declined=0;
+ for(let n=0;n<64;n++){
+  const sub=x=>({...x,rows:x.rows.filter((_,i)=>n&(1<<i))});
+  if(!(n&7)||!(n&56)){
+   assert.throws(()=>compare(sub(a),sub(b),plan));assert.throws(()=>compare(sub(clean),sub(clean),plan));declined++;continue;
+  }
+  const diff=compare(sub(a),sub(b),plan), same=compare(sub(clean),sub(clean),plan);
+  assert.equal(diff.missing.length,6-diff.matched);
+  assert.equal(diff.decision,n&2?"REGRESSION":"INCOMPLETE");
+  assert.equal(same.decision,n===63?"NO_OBSERVED_REGRESSION":"INCOMPLETE");
+  if(same.decision==="NO_OBSERVED_REGRESSION")green++;
+ }
+ assert.deepEqual([green,declined],[1,15])
 });

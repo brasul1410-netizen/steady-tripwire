@@ -1,0 +1,10 @@
+{
+  "run": 53055710414,
+  "sources": {
+    "guard/browser/manifest.json": "92d3d07a26f05ff39791653a9633e23e6b0066ccdd7c2a02ca21a35ad455e204",
+    "guard/browser/panel.html": "8844af2852ac561f7b96725658cc37306ddc99981cea223e1783a64ae48770fd",
+    "guard/browser/panel.js": "e9eb55cb02c5dd1aad972c759f4a953bab2386b9ecef32f6f09811c9223e0236",
+    "guard/browser/worker.js": "e7f0a40a8afdab2fd36d2fa4648701312ce96d130cf807d2198e7c1bbd80001c",
+    "tests/profile.mjs": "b3544e002a238297e6bae4f82c4d0b94f0c655a385ec5d122e61b39e4f453bf0"
+  }
+}

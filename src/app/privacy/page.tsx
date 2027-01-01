@@ -5,13 +5,15 @@ export default function PrivacyPage() {
         <div className="eyebrow">Trust</div>
         <h1>Privacy</h1>
         <p className="lead" style={{ marginTop: 8 }}>
-          What the app stores, what it never stores, and for how long. No analytics, no cookies, no
-          tracking pixels anywhere — including on the mail you receive from it.
+          The public demo uses fictional data. Hosting infrastructure can process network metadata. Guard is a separate local application.
         </p>
       </section>
 
       <section className="card pad" data-reveal>
-        <h2>What is stored</h2>
+        <h2>Local Guard</h2>
+        <p>The browser editor reads a file only when you choose it. It sends a pinned name and edited text to your local process. Only an approved excerpt goes to the MCP client, which can forward it to its provider. The optional observer samples paths and endpoints on your device. The optional Linux folder alarm watches one chosen directory and reports file names locally. The temporary session file contains a client ticket. The private owner link must stay private. The manual event export removes target names and content. Keep metadata private. No local access is granted by visiting this site.</p>
+        <p>Profile lock is an optional extension for a dedicated test browser. Recent rule matches can retain hostnames in browser session memory. Dynamic rules persist until switched off or removed.</p>
+        <h2>What the original inbox lab stores</h2>
         <div className="tbl-wrap" style={{ marginTop: 10 }}>
           <table className="tbl">
             <thead><tr><th>Record</th><th>Fields</th><th>Retention</th></tr></thead>

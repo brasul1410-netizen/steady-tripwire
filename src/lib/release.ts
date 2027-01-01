@@ -26,7 +26,13 @@ function parse(data: unknown): Snapshot {
   });
   return {version:1,suite:label(x.suite),policy:label(x.policy),rows};
 }
-export function compare(before:unknown,after:unknown){
+// The plan must be frozen outside both result exports. No provenance is inferred.
+function manifest(data:unknown){
+  const m=record(data,["version","suite","policy","rows"])
+  if(!Array.isArray(m.rows))invalid()
+  return parse({...m, rows:m.rows.map(r=>({...record(r,["id","expected"]),observed:"unknown"}))})
+}
+export function compare(before:unknown,after:unknown,plan?:unknown){
   const a=parse(before), b=parse(after);
   if(a.suite!==b.suite||a.policy!==b.policy)throw Error("Different suite or policy. Use a frozen, identical test set and policy.");
   const next=new Map(b.rows.map(x=>[x.id,x]));
@@ -34,6 +40,12 @@ export function compare(before:unknown,after:unknown){
     throw Error("Case IDs or expected outcomes changed. Restore the complete matched set.");
   if(!a.rows.some(x=>x.expected==="allow")||!a.rows.some(x=>x.expected==="hold"))
     throw Error("Both ordinary and restricted examples are required.");
+  const frozen=plan===undefined?null:manifest(plan)
+  const expected=new Map(frozen?.rows.map(r=>[r.id,r.expected]))
+  if(frozen && (a.suite!==frozen.suite || a.policy!==frozen.policy || a.rows.some(r=>expected.get(r.id)!==r.expected)))
+    throw Error("The supplied plan does not match the result labels, suite or policy.")
+  const missing=frozen?.rows.filter(r=>!next.has(r.id)).map(r=>r.id)??[]
+  const coverage=!frozen?"NO_PLAN":missing.length?"INCOMPLETE":"MATCHED"
   let unknown=0, newMisses=0,newBlocks=0,fixed=0,unchangedErrors=0;
   const changes=a.rows.map(row=>{
     const now=next.get(row.id)!;
@@ -48,6 +60,6 @@ export function compare(before:unknown,after:unknown){
     return {...row,current,status};
   });
   const mistakes=(rows: Case[])=>rows.filter(x=>x.observed!=="unknown"&&x.observed!==x.expected).length;
-  const decision=newMisses||newBlocks?"REGRESSION":unknown?"INCOMPLETE":unchangedErrors?"UNRESOLVED":"NO_OBSERVED_REGRESSION";
-  return {decision,matched:changes.length,unknown,newMisses,newBlocks,fixed,unchangedErrors,errorsBefore:mistakes(a.rows),errorsAfter:mistakes(b.rows),changes};
+  const decision=newMisses||newBlocks?"REGRESSION":unknown?"INCOMPLETE":unchangedErrors?"UNRESOLVED":coverage!=="MATCHED"?"INCOMPLETE":"NO_OBSERVED_REGRESSION";
+  return {decision,coverage,planned:frozen?.rows.length??null,missing,matched:changes.length,unknown,newMisses,newBlocks,fixed,unchangedErrors,errorsBefore:mistakes(a.rows),errorsAfter:mistakes(b.rows),changes};
 }

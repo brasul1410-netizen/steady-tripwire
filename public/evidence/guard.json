@@ -1,0 +1,105 @@
+{
+  "release": "1.0.0",
+  "timeUTC": "2026-12-31T23:44:04+00:00",
+  "environment": {
+    "os": "Linux",
+    "python": "3.12.16",
+    "node": "v24.24.0"
+  },
+  "scope": "First-party checks with synthetic data. No production agent, model or third-party audit. No claim about attack detection rates.",
+  "observer": "Observer 7.2.2 [15, 26, 16]",
+  "sampleMs": {
+    "40": 8,
+    "120": 8,
+    "350": 8,
+    "1000": 8
+  },
+  "folderMs": {
+    "40": 8,
+    "120": 8,
+    "350": 8,
+    "1000": 8
+  },
+  "alarm": {
+    "distinctOpens": 100,
+    "cancelledPending": true,
+    "pausedOnMove": true
+  },
+  "observationsPerDuration": 8,
+  "profile": {
+    "run": "https://github.com/brasul1410-netizen/steady-tripwire/actions/runs/53055710414",
+    "revision": "8c578bb68b2a885c35d08b9a505786e6b9afd161",
+    "browser": "Chrome for Testing 143.0.7499.40",
+    "blockedCases": 8,
+    "positiveReceipts": 5
+  },
+  "guard": [
+    "test_bytes",
+    "test_closed_schema",
+    "test_concurrent",
+    "test_count",
+    "test_deny",
+    "test_expiry",
+    "test_journal_bound",
+    "test_markers",
+    "test_no_authority_from_preview",
+    "test_pause_stop_remove_during_request",
+    "test_paused_initially",
+    "test_plan_scopes",
+    "test_previews",
+    "test_private_metadata",
+    "test_quarantine",
+    "test_release_once",
+    "test_rpc",
+    "test_session_expiry",
+    "test_stale",
+    "test_unknown",
+    "test_hook_process",
+    "test_origin_and_format",
+    "test_separation",
+    "test_single_client"
+  ],
+  "sdk": "MCP SDK 1.29.0 stdio lifecycle OK. 4 tools. No model involved.",
+  "webTests": 32,
+  "consoleChromium": [
+    320,
+    375,
+    768,
+    1024,
+    1440,
+    1920
+  ],
+  "planCases": 729,
+  "pairedSubsetsPerControl": 64,
+  "controls": [
+    "synthetic change",
+    "clean"
+  ],
+  "sha256": "4f8e1b93d9e2d0dec8e270ac89e4f33fff90b7b9a19017a1ce7563a9681851f6",
+  "sources": {
+    "guard/tripwire.py": "53cc7c0a935bf755cee7c35779a6a37d33962fc76a43e30a678dc8422a505167",
+    "guard/console.html": "2d2f2af0116bbb46600f8bf917636f37bb0a1d513333e302bce349a890339309",
+    "guard/START_HERE.md": "d7e0e3304382d51884ef61e07faa6945124cc1021796ddf9ecf0c2c396bb0bba",
+    "guard/Start-Windows.cmd": "1eb1ac615bb0c2759f8edd343cbe38f9e7de8895e42b25e55770c3287c47716f",
+    "guard/test_client.py": "7599fa260495f69d07b910b2892db7ca2b056f693b6d5824bd473ce9ed6e15bd",
+    "guard/test_guard.py": "b5205b2896a3ad0ac2b3d03a4d1e0625d368c28d82b3795a0e945ca30be0f48f",
+    "guard/test_observer.py": "2d4cb724c75ded64376aa4d52a43bea9c656ad97c84ecfa52456bf1d8fa6354c",
+    "guard/test_window.py": "2a99f7d7ebac4c555182432717b19fb4f75234b40263b251ace6819c3ef182d3",
+    "guard/test_alarm.py": "a7d63d04321ba4c29abec6da9d89645778766249c1e137b7956829091a53143a",
+    "guard/LICENSE": "e5f6fc1b354a2d76b9f39dc46e90057cd97eda1530fe0041954d5f771dfea58c",
+    "guard/browser/manifest.json": "92d3d07a26f05ff39791653a9633e23e6b0066ccdd7c2a02ca21a35ad455e204",
+    "guard/browser/panel.js": "e9eb55cb02c5dd1aad972c759f4a953bab2386b9ecef32f6f09811c9223e0236",
+    "guard/browser/panel.html": "8844af2852ac561f7b96725658cc37306ddc99981cea223e1783a64ae48770fd",
+    "guard/browser/worker.js": "e7f0a40a8afdab2fd36d2fa4648701312ce96d130cf807d2198e7c1bbd80001c",
+    "tests/profile.mjs": "b3544e002a238297e6bae4f82c4d0b94f0c655a385ec5d122e61b39e4f453bf0",
+    "tests/guard.mjs": "d3eacb07d917eb2a3716ce8d12cecafc2ec241e6d04b0616e3f7a201a7b037f0",
+    "tests/release.test.mjs": "5376f8836ff3cfe8e30d0803ac7ab8acf98ab51026e62d10f4f49450683451ed",
+    "src/lib/release.ts": "6278855221d8c1b014403695dc28b5c09dfbe2a629dfd91ee7672572155f8a06",
+    "scripts/compare.mjs": "df07cd72b4ee9b2dd457910e6f6c680baa242431d84355c1c342c49d93727cc8",
+    "scripts/guard-report.py": "c8ee1470a7182ca3de1d352c538945b2b620d15dd7c54aa77105517c4fb40b84",
+    "public/evidence/before.json": "0f6f2319b4ec7463a6e47de04d93bb3e32f70dbe0978935205e755d5eced1861",
+    "public/evidence/after.json": "d8600945139808f6113e3bc8830c800eb7d70d51d448498b93ee3176663352ac",
+    "public/evidence/plan.json": "2c762dfe3799345f9efbde30bb3cce35952d7d0e500743c5d1f27a9e7e84ae44",
+    "public/evidence/ledger.json": "ebee5a49c856f2d06d512ffd0d5c6bbc3fbae2b08415af5bf2954d558a379d1f"
+  }
+}

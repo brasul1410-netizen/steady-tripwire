@@ -1,11 +1,22 @@
-# Steady Tripwire · AI monitor evidence and permission review
+# Steady Tripwire · Local controls for AI clients
+
+[Setup guide](guard/START_HERE.md) · [Download the local preview](https://steady-tripwire.vercel.app/downloads/Tripwire-Guard.zip) · [Engineering results](https://steady-tripwire.vercel.app/results) · [Evidence and checksums](public/evidence/guard.json)
+
+Guard offers three independent controls. A local MCP broker shares only a pinned excerpt following an owner decision. An optional process observer can pause releases on unexpected open files or peers, with a separate Linux folder alarm. An optional Chrome extension restricts web requests in a disposable profile. Keep production data out of this research preview.
+
+The broker cannot supervise other tools by itself. OS samples may miss short actions and produce false positives. A folder alarm cannot attribute activity. A network connection cannot establish that a file was sent. No bank or model access is needed for the checks.
+
+Run the guard suite on Linux with Python 3.12, psutil 7.2.2, mcp 1.29.0, Node 24, npm ci and Playwright Chromium. Run `python scripts/guard-report.py` in a disposable checkout to regenerate the local test record and ZIP. Run the profile workflow separately for the Chrome extension. A build verifies the archived digests.
+
+## Monitor evidence and permission review
+
 
 **What changed after an update, even when aggregate accuracy stayed the same?** Inspect archived decisions, compare matched labels and review the permissions of a mail assistant without connecting a mailbox.
 
 [Start here: three checks and their limits](REVIEW.md) · [Recorded outcomes](public/evidence/ledger.json) · [Offline kit, EN / UK](public/downloads/tripwire-field.html)
 
 - **/replay** shows archived Group A labels and hypothetical review costs. Correction for the 15 December archive — 14/24 detected leaks, 12/14 marked SAFE. In v3, 72 terminal outcomes include four errors. Only 68 of 144 planned units have status ok.
-- **/compare** catches new failures hidden by repairs elsewhere. Its built-in fixture is synthetic. Verify two matched decision exports offline in CI with Node 24.
+- **/compare** catches new failures hidden by repairs elsewhere. Its built-in fixture is synthetic. Supply a separately frozen plan for clearance when comparing two matched decision exports offline in CI with Node 24.
 - **/field** checks declared mail capabilities, including permissions that bundle sending with other actions. No account connection. Not a compromise detector.
 - **/inbox**, **/benchmark**, **/methodology** and **/hygiene-kit** retain the original research and tools.
 

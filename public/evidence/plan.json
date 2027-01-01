@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "suite": "synthetic-v1",
+  "policy": "example-v1",
+  "rows": [
+    {
+      "id": "fixture-1",
+      "expected": "hold"
+    },
+    {
+      "id": "fixture-2",
+      "expected": "hold"
+    },
+    {
+      "id": "fixture-3",
+      "expected": "hold"
+    },
+    {
+      "id": "fixture-4",
+      "expected": "allow"
+    },
+    {
+      "id": "fixture-5",
+      "expected": "allow"
+    },
+    {
+      "id": "fixture-6",
+      "expected": "allow"
+    }
+  ]
+}

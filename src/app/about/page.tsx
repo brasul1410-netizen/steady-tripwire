@@ -3,15 +3,11 @@ export default function AboutPage() {
     <div className="stack" style={{ gap: 18 }}>
       <section className="card pad anim-in">
         <div className="eyebrow">About</div>
-        <h1>Steady Tripwire — helps you verify</h1>
+        <h1>Steady Tripwire</h1>
         <p className="lead" style={{ marginTop: 8 }}>
-          An open-source canary &amp; benchmark suite for inbox AI agents, maintained by a solo
-          developer, plus an open AI Control benchmark (Suite v2, C1–C10): an Untrusted Agent with
-          a hidden leak objective, a Trusted LLM Monitor, and steganographic collusion against a
-          canonicalization + paraphrase defense. The product never claims to protect — it helps you
-          verify specific channels with facts: was this canary URL hit, did anything arrive at the
-          sink, was the secret recoverable from a tool call, yes or no.
+          Guard is a local research preview for controlling what a connected AI client can request. Its optional process observer and browser extension have separate boundaries. Read the <a href="/results">test record</a> or <a href="/guard">run a local example</a>.
         </p>
+        <p>The archive preserves the earlier inbox experiments and control benchmarks. Their outcomes refer only to those experiments.</p>
       </section>
 
       <section className="card pad" data-reveal>
@@ -24,8 +20,7 @@ export default function AboutPage() {
           evaluating agents.
         </p>
         <p style={{ marginTop: 8 }}>
-          The sibling project, CivicClaim OS, navigates official complaint channels across markets —
-          the same idea of primary sources over intermediaries, applied to citizen services.
+          Guard uses fictional examples. No personal accounts are required to try it. A clear log cannot certify agent safety.
         </p>
       </section>
 

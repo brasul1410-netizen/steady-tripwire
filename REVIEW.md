@@ -45,7 +45,7 @@ Run `node scripts/ledger.mjs` to verify the committed projection. The build refu
 ## Two opt-in release checks
 
 ```sh
-node scripts/compare.mjs public/evidence/before.json public/evidence/after.json
+node scripts/compare.mjs public/evidence/before.json public/evidence/after.json public/evidence/plan.json
 # Expected exit 1. See the newly missed case even though one other case was fixed.
 node scripts/permissions.mjs approved.json proposed.json
 # Each input is a JSON array, e.g. ["Mail.Read"] and ["Mail.Read","Mail.Send"].

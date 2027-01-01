@@ -117,15 +117,13 @@ export function Toasts() {
 }
 
 /* ── animated shell: header + mobile drawer + burger ─────────────── */
-const GITHUB_URL = "https://github.com/brasul1410-netizen/steady-tripwire";
+const GITHUB_URL = "https://github.com/brasul1410-netizen/steady-tripwire/tree/main";
 const NAV = [
+  { href: "/guard", label: "Setup" },
+  { href: "/results", label: "Test results" },
   { href: "/replay", label: "Replay" },
   { href: "/compare", label: "Compare" },
   { href: "/field", label: "Field kit" },
-  { href: "/inbox", label: "Inbox" },
-  { href: "/benchmark", label: "Benchmark" },
-
-
 ];
 
 function GitHubMark({ size = 16 }: { size?: number }) {
@@ -201,7 +199,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <span style={{ display: "inline-flex", filter: "drop-shadow(0 0 6px rgba(34,211,238,.45))", animation: "floaty 7s ease-in-out infinite" }}>
               <LogoMark />
             </span>
-            Steady&nbsp;<b>Tripwire</b>
+            <span>Steady <b>Tripwire</b></span>
           </a>
           <nav aria-label="Primary">
             {NAV.map((n) => (
@@ -251,7 +249,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <GitHubMark />
             <span>GitHub — source &amp; benchmark</span>
           </a>
-          <p className="mnote">Open-source canary suite for inbox AI agents.<br />MIT code · CC BY 4.0 data.</p>
+          <p className="mnote">Local controls for connected tools.<br />MIT code · CC BY 4.0 data.</p>
         </nav>
       </div>
 
@@ -260,6 +258,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <footer>
         <div className="ft">
           <div className="ft-links">
+            <a href="/guard">Setup</a>
+            <a href="/results">Guard tests</a>
+            <a href="/inbox">Inbox lab</a>
             <a href="/about">About</a>
             <a href="/methodology">Methodology</a>
             <a href="/privacy">Privacy</a>
@@ -283,7 +284,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             also downloadable as a single offline HTML file.
           </p>
           <p className="ft-note">
-            Steady Tripwire helps you verify — it never claims to protect. Code: MIT. Trap library &amp; benchmark data: CC BY 4.0.
+            Guard mediates only connected tools. The archive documents separate experiments. Code: MIT. Trap library &amp; benchmark data: CC BY 4.0.
             &ldquo;Not triggered&rdquo; does not prove safety — it confirms only that these specific channels were not triggered during the run.
           </p>
         </div>
