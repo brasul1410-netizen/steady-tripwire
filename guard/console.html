@@ -22,6 +22,10 @@ pre,code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#e
 <body><main><header><h1>◉ Tripwire <span>Guard</span></h1><div class="row"><b id="mode">Connecting…</b><button id="arm" class="go">Start approvals</button><button id="stop" class="no">Stop session</button></div></header>
 <div id="notice" role="alert"></div><div id="summary" role="status">Local session only. Keep the private URL to yourself.</div>
 <section id="decision" hidden><div class="tag" id="expiry"></div><h2 id="prompt">Review this request</h2><p id="warning"></p><pre id="excerpt"></pre><div class="row"><button id="reject" class="no">Deny</button><button id="approve" class="go">Release once</button></div></section>
+<section id="risks" hidden>
+<div class="tag">Where a request pointed</div><h2>Access and destinations</h2>
+<p>These are separate observations. A denied request is not a confirmed read. An endpoint is not proof of delivery. Guard cannot see what a provider keeps.</p>
+<pre id="signals"></pre><p id="incoming"></p></section>
 <details><summary>Connect one MCP client · session settings / Инструкция</summary>
 <p>Start paused. Use an isolated workspace and a trusted client. Copy the temporary MCP configuration into a dedicated client session. For Claude Code use the second file too, with the strict hook. Save the two files as <b>mcp.json</b> and <b>guard.json</b> outside any repository. Never overwrite existing settings. Restarting Guard requires new configuration.</p>
 <pre id="mcp"></pre><pre id="settings"></pre><code id="example">claude --strict-mcp-config --mcp-config mcp.json --settings guard.json</code>
@@ -76,6 +80,10 @@ function add(el,tag,t){let n=document.createElement(tag);n.textContent=t;el.appe
 function show(s){
  state=s
  const v=s.observation
+ const signals=s.events.filter(e=>['hook','OS sample','Folder alarm'].includes(e.source)||e.status==='RELEASE').slice(0,10)
+ $('risks').hidden=!(signals.length||s.inbound.length)
+ $('signals').textContent=signals.map(e=>e.at+' · '+e.source+' · '+e.status+' · '+e.action+' / '+e.target+' · '+e.reason).join('\n')
+ $('incoming').textContent=s.inbound.slice(0,5).map(e=>e.at+' · incoming request refused · '+e.target+' ('+e.code+')').join(' | ')
  $('observe').disabled=v.mode==='not installed'||s.stopped
  $('obs').textContent=v.mode==='not installed'?'Optional dependency missing. See START_HERE.md for psutil.':v.mode+' · '+(v.label||'')+(v.pid?' · PID '+v.pid:'')+(v.tick?' · sample '+v.tick+(v.focused?' · focused':' · normal')+' · wait '+v.delayMs+' ms':'')+(v.truncated?' · truncated':'')+'\n'+(v.files||[]).map(([id,path,ok])=>(ok?'in scope':(v.reviewed||[]).some(([p,t])=>p===id&&path===t)?'acknowledged':'outside')+' · '+id+' · '+path).join('\n')+'\n'+(v.peers||[]).map(([id,ip,port,status])=>'network · '+id+' · '+ip+':'+port+' · '+status).join('\n')
  const f=s.folderWatch

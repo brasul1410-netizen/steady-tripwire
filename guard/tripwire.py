@@ -15,6 +15,7 @@ import tempfile
 import threading
 import time
 import webbrowser
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 MAX = 65_536
@@ -56,6 +57,19 @@ def safe_leaf(value):
         return "withheld"
     leaf = re.split(r"[\\/]", value)[-1][:90]
     return leaf if valid(leaf,120) and not SENSITIVE.search(leaf) else "withheld"
+
+def declared_host(value):
+    # Retain a host only. A proposed URL is not proof of a connection or transfer.
+    if not isinstance(value,str) or not valid(value,8192) or "\\" in value:
+        return "withheld"
+    try:
+        u=urllib.parse.urlsplit(value)
+        if u.scheme not in ("http","https") or u.username is not None or not u.hostname:
+            return "withheld"
+        name=u.hostname.encode("idna").decode("ascii").lower()
+        return name if re.fullmatch(r"[a-z0-9.:-]{1,253}",name) and not SENSITIVE.search(name) else "withheld"
+    except (UnicodeError,ValueError):
+        return "withheld"
 
 class Gate:
     def __init__(self, now=time.monotonic, wait=WAIT):
@@ -246,7 +260,12 @@ class Gate:
             why="Direct tool denied by strict hook"
             if self.released and category(name) in ("upload","execute","write","other"):
                 why="Denied · possible onward use after release"
+            if name=="WebFetch" and isinstance(args,dict):
+                target=declared_host(args.get("url"))
+                why="Host requested · blocked by hook · no delivery evidence"
             self.event(category(name),target,"DENY",why,"hook")
+            if self.pending and not self.revoked:
+                self.owner({"op":"pause"})
             return {"pass":False}
 
 
@@ -536,6 +555,16 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200,self.server.ui,"text/html; charset=utf-8")
         else:
             self.reply(404,b"{}")
+    def refuse(self,status):
+        # Keep this bounded feed separate from approval history.
+        s=self.server
+        target={"/owner":"approval controls","/state":"console status","/setup":"client configuration",
+                "/demo":"local example","/call":"protected tool","/hook":"host hook",
+                "/connected":"client start","/disconnected":"client stop"}.get(self.path,"unlisted")
+        with s.gate.cv:
+            s.inbound=([dict(target=target,code=status,at=time.strftime("%H:%M:%S"))]+s.inbound)[:25]
+        self.reply(status,b"{}")
+
     def do_POST(self):
         s=self.server
         try:
@@ -544,10 +573,10 @@ class Handler(BaseHTTPRequestHandler):
             auth=self.headers.get("Authorization","")
             if (self.headers.get("Host")!=s.host or self.headers.get("Origin","http://"+s.host)!="http://"+s.host
                 or self.headers.get("Content-Type")!="application/json" or not secrets.compare_digest(auth.encode(),("Bearer "+token).encode())):
-                return self.reply(403,b"{}")
+                return self.refuse(403)
             size=int(self.headers["Content-Length"])
             if not 0<size<=MAX or "Transfer-Encoding" in self.headers:
-                return self.reply(413,b"{}")
+                return self.refuse(413)
             obj=load(self.rfile.read(size))
             if type(obj)!=dict:
                 raise ValueError()
@@ -557,6 +586,7 @@ class Handler(BaseHTTPRequestHandler):
                     s.sensor.stop()
                 result["observation"]=s.sensor.value
                 result["folderWatch"]=s.alarm.value
+                result["inbound"]=s.inbound
             elif self.path=="/owner":
                 if obj.get("op")=="watchFolder":
                     result=s.alarm.watch(obj.get("folder"))
@@ -618,6 +648,7 @@ class Console(ThreadingHTTPServer):
         super().__init__(("127.0.0.1",0),Handler)
         self.gate=Gate(wait=wait)
         self.sensor=Observer(self.gate)
+        self.inbound=[]
         self.alarm=FolderAlarm(self.gate)
         self.owner,self.client=secrets.token_urlsafe(32),secrets.token_urlsafe(32)
         self.host="127.0.0.1:"+str(self.server_port)
@@ -684,7 +715,8 @@ def hook(path):
             name=data["tool_name"]
             args=data.get("tool_input",{})
             compact={"tool_name":name,"hook_event_name":data.get("hook_event_name"),
-                     "tool_input":{"file_path":safe_leaf(args.get("file_path"))}}
+                     "tool_input":{"file_path":safe_leaf(args.get("file_path")),
+                     "url":("https://"+declared_host(args.get("url"))) if name=="WebFetch" else None}}
             if remote(path)("/hook",compact)["pass"] and name in ALLOWED_HOOKS and data.get("hook_event_name")=="PreToolUse":
                 return 0  # Normal host permission checks still run.
     except Exception:

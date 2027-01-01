@@ -194,6 +194,7 @@ class Loopback(unittest.TestCase):
             self.assertEqual(c.getresponse().status,code)
             c.close()
         self.assertTrue(self.g.locked)
+        self.assertEqual([item["target"] for item in self.server.inbound],["approval controls"]*5)
     def test_single_client(self):
         self.send("/connected",{})
         with self.assertRaises(ValueError):
@@ -213,6 +214,19 @@ class Loopback(unittest.TestCase):
         self.assertEqual(run(tool),0)
         for name in ["Read","Write","WebFetch","Bash","other"]:
             self.assertEqual(run(name),2)
+        with ThreadPoolExecutor(1) as pool:
+            pin(self.g)
+            task=pool.submit(ask,self.g)
+            pending(self.g)
+            with self.assertRaises(ValueError):
+                self.send("/owner",dict(op="approve"))
+            self.assertEqual(subprocess.run([sys.executable,"-I",str(pathlib.Path(__file__).with_name("tripwire.py")),"--hook",self.path],
+                  input=encode(dict(hook_event_name="PreToolUse",tool_name="WebFetch",
+                        tool_input={"url":"https://example.invalid/fake?sample=not-retained"})),capture_output=True,timeout=4).returncode,2)
+            self.assertEqual(task.result(timeout=2)["status"],"DENY")
+            self.assertTrue(self.g.locked)
+            self.assertIn("example.invalid",str(self.g.events))
+            self.assertNotIn("not-retained",str(self.g.events))
         self.assertEqual(run(tool,"missing-session"),2)
         self.assertNotIn("team/",str(self.g.events))
         self.assertNotIn("private",str(self.g.events))

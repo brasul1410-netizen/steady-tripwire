@@ -52,3 +52,29 @@ Process observer: an outside file can be a legitimate runtime library. While pau
 
 В Linux сигнализация папки реагирует на открытие файлов в одной выбранной папке. Она не устанавливает личность процесса. Любая программа, включая твою, может вызвать тревогу. Вложенные папки не проверяются. Если наблюдатель процесса отметил системный файл, проверь путь и PID перед подтверждением. Не подтверждай незнакомые файлы.
 
+
+## Incoming requests
+
+The desktop console listens only on loopback. If an incoming POST is rejected by the host, origin, session role or format checks, the console can show the target category and local time. Such a rejection does not identify a bot. This is not a machine-wide firewall. Keep this console off the public internet.
+
+For operators, edge.py supplies opt-in middleware for a separate public read-only WSGI application. Use literal route and label pairs. Example inside your own server code, replacing the example paths with your reviewed inventory:
+
+    from edge import PublicBoundary
+    boundary = PublicBoundary(app, {"/guide":"public guide"}, {"/internal":"private records"})
+    application = boundary
+
+Serve only the wrapped object behind a trusted front end with HTTPS, body, timeout and connection limits. Never expose the unwrapped app. This permits GET/HEAD on explicitly listed public paths without query or body. Do not register sensitive or stateful handlers. Install authentication separately where needed. The in-memory boundary.events() feed retains up to 150 denials with labels, times and reasons. Keep it private. A fixed minute window tracks server-supplied peer addresses in memory. After three denials or the request budget, remaining requests from that peer in the window are held. Proxies and NAT can group unrelated users. Counts are per worker, reset on restart, and do not stop distributed attacks. Run python test_edge.py for the local example.
+
+## Endpoint evidence
+
+In the private console, a blocked WebFetch request can show a declared hostname. The URL path and query are discarded. During a pending read, a denied direct tool pauses the broker and cancels the pending release. A network peer is an OS observation, a requested host is a proposal, and an approved excerpt can be forwarded by a client. None proves downstream use. The hook cannot identify an account, destination of every transfer, or internal reasoning.
+
+## Offline worker (advanced, optional)
+
+For an agent packaged as a trusted local Docker image, use a separate offline session. Requires Docker Engine running locally with Linux containers. No daemon or model is installed by Tripwire. Review the image and its contents, use synthetic text only. Provide the full local image ID and a single chosen UTF-8 excerpt, for example with shell input redirection on Linux:
+
+    python3 -I offline.py sha256:FULL_LOCAL_IMAGE_ID < sample.txt
+
+The image must have a default non-root text-in/text-out task. It receives the text on stdin, not the host path. No automatic pull, no host file shares, no forwarded shell variables, network set to none, read-only root, writable temporary memory. Maximum input 4 KiB and output 64 KiB. Output is untrusted JSON text. This mode does not connect to MCP, does not cover already running agents, does not report every syscall and cannot run a remote model. Requires a trusted local Docker service and host. Container isolation is not a guarantee against hostile code. test_offline.py is for disposable CI only and builds a fixture image using a public Python base.
+
+По-русски. Первая линия защиты отклоняет недопустимые запросы до обработчика. Локальная консоль показывает попытки доступа к самой консоли. Подключение к другим сайтам через edge.py требует настройки их владельцем. Во второй линии смотри отдельно на имя файла, адрес запрошенного сайта и сетевое подключение. Связь между ними не доказана. Для автономного агента есть ограниченный запуск в Docker. Он не распространяется на уже открытые приложения на ПК.
